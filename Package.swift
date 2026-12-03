@@ -20,6 +20,10 @@ let package = Package(
             name: "RFC 5321 Foundation Integration",
             targets: ["RFC 5321 Foundation Integration"]
         ),
+        .library(name: "RFC 5321 RFC 5322", targets: ["RFC 5321 RFC 5322"]),
+    ],
+    traits: [
+        .trait(name: "RFC_5322", description: "Conversions between RFC 5321 addresses and RFC 5322 mailboxes")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
@@ -31,6 +35,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/incits-4-1986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
     ],
     targets: [
         .target(
@@ -48,6 +53,21 @@ let package = Package(
             name: "RFC 5321 Foundation Integration",
             dependencies: [
                 .target(name: "RFC 5321")
+            ]
+        ),
+        .target(
+            name: "RFC 5321 RFC 5322",
+            dependencies: [
+                .target(name: "RFC 5321"),
+                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
+            ]
+        ),
+        .testTarget(
+            name: "RFC 5321 RFC 5322 Tests",
+            dependencies: [
+                .target(name: "RFC 5321 RFC 5322"),
+                .target(name: "RFC 5321"),
+                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
             ]
         ),
         .testTarget(

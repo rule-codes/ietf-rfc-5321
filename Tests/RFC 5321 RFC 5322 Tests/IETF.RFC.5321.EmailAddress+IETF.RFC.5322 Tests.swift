@@ -1,0 +1,19 @@
+#if RFC_5322
+    import RFC_5321
+    import RFC_5321_RFC_5322
+    import RFC_5322
+    import Testing
+
+    @Suite
+    struct `RFC 5321 RFC 5322 Tests` {
+
+        @Test
+        func `an RFC 5322 mailbox becomes an RFC 5321 address and back`() throws {
+            let mailbox = try IETF.RFC.`5322`.Mailbox("Jane <jane@example.com>")
+            let address = try IETF.RFC.`5321`.EmailAddress(mailbox)
+
+            #expect(address.displayName == "Jane")
+            #expect(try IETF.RFC.`5322`.Mailbox(address) == mailbox)
+        }
+    }
+#endif

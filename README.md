@@ -11,3 +11,4 @@ Use this package when you need an email address in the strict ASCII form SMTP ac
 - Everything must be ASCII, the display name included. Whitespace around a display name is trimmed, and a blank one becomes nil.
 - When written out, a display name is quoted, with `"` and `\` escaped, if it contains anything other than letters, digits and whitespace.
 - With `RFC 5321 Foundation Integration`, an address and a local part each encode as their text form, and decoding validates it the same way.
+- With the product `RFC 5321 RFC 5322` and the trait `RFC_5322`, an address converts to and from `IETF.RFC.`5322`.Mailbox`, keeping the display name.
