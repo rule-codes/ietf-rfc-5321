@@ -2,5 +2,5 @@ version: 1
 builder:
   configs:
   - documentation_targets:
-    - RFC 5321
-    - RFC 5321 Foundation Integration
+    - IETF RFC 5321
+    - IETF RFC 5321 Foundation Integration

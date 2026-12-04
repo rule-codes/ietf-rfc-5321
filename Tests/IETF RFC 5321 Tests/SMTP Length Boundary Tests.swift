@@ -1,4 +1,4 @@
-import RFC_5321
+import IETF_RFC_5321
 import Testing
 
 enum `SMTP Length Boundary Tests` {}

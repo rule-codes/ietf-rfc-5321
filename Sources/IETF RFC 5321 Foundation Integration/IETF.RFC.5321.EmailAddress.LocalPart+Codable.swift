@@ -1,4 +1,4 @@
-public import RFC_5321
+public import IETF_RFC_5321
 
 extension IETF.RFC.`5321`.EmailAddress.LocalPart: Encodable, Decodable {
 

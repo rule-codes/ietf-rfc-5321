@@ -1,5 +1,5 @@
 import Byte
-import RFC_5321
+import IETF_RFC_5321
 import Testing
 
 @Suite

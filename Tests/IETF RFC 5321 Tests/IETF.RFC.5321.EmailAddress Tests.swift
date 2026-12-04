@@ -1,5 +1,5 @@
+import IETF_RFC_5321
 import RFC_1123
-import RFC_5321
 import Testing
 
 @Suite

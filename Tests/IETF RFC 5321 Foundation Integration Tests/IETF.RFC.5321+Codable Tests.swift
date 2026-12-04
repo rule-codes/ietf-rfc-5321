@@ -1,6 +1,6 @@
 import Foundation
-import RFC_5321
-import RFC_5321_Foundation_Integration
+import IETF_RFC_5321
+import IETF_RFC_5321_Foundation_Integration
 import Testing
 
 @Suite

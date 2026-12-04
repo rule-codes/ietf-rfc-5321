@@ -45,7 +45,7 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
             }
 
             var escaped = false
-            for code in codes[1..<(codes.count - 1)] {
+            for code in codes.dropFirst().dropLast() {
                 if escaped {
                     escaped = false
 

@@ -1,11 +1,11 @@
 #if RFC_5322
-    import RFC_5321
-    import RFC_5321_RFC_5322
+    import IETF_RFC_5321
+    import IETF_RFC_5321_RFC_5322
     import RFC_5322
     import Testing
 
     @Suite
-    struct `RFC 5321 RFC 5322 Tests` {
+    struct `IETF.RFC.5321.EmailAddress+IETF.RFC.5322 Tests` {
 
         @Test
         func `an RFC 5322 mailbox becomes an RFC 5321 address and back`() throws {

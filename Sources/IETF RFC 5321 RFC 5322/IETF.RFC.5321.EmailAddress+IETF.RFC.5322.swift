@@ -1,5 +1,5 @@
 #if RFC_5322
-    public import RFC_5321
+    public import IETF_RFC_5321
     public import RFC_5322
 
     extension IETF.RFC.`5321`.EmailAddress {
