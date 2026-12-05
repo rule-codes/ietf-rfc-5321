@@ -1,7 +1,7 @@
 #if RFC_5322
     import IETF_RFC_5321
     import IETF_RFC_5321_RFC_5322
-    import RFC_5322
+    import IETF_RFC_5322
     import Testing
 
     @Suite

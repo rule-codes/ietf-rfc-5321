@@ -1,5 +1,5 @@
 public import Byte
-public import RFC_1123
+public import IETF_RFC_1123
 
 extension IETF.RFC.`5321`.EmailAddress {
 
