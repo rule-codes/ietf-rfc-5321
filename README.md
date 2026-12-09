@@ -1,6 +1,6 @@
 # ietf-rfc-5321
 
-Use this package when you need an email address in the strict ASCII form SMTP accepts in its envelope, for example to check a MAIL FROM or RCPT TO address before sending. Start from `IETF.RFC.`5321`.EmailAddress`. If the address may contain non-ASCII characters, use swift-rfc-6531. For addresses in message headers, use swift-rfc-5322. If you don't want to pick a standard, use swift-emailaddress-standard. For `Codable`, add the `IETF RFC 5321 Foundation Integration` product.
+Use this package when you need an email address in the strict ASCII form SMTP accepts in its envelope, for example to check a MAIL FROM or RCPT TO address before sending. Start from `IETF.RFC.`5321`.EmailAddress`. If the address may contain non-ASCII characters, use ietf-rfc-6531. For addresses in message headers, use ietf-rfc-5322. If you don't want to pick a standard, use swift-emailaddress-standard. For `Codable`, add the `IETF RFC 5321 Foundation Integration` product.
 
 ## Laws
 
