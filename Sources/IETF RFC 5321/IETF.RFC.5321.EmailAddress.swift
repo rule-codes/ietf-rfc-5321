@@ -6,7 +6,7 @@ import Standard_Library_Extensions
 
 extension IETF.RFC.`5321` {
 
-    public struct EmailAddress: Hashable, Sendable {
+    @frozen public struct EmailAddress: Hashable, Sendable {
 
         public let displayName: String?
 
