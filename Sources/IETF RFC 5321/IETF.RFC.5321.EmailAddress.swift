@@ -50,6 +50,10 @@ extension IETF.RFC.`5321`.EmailAddress {
         try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
+    public init(ascii bytes: [Byte]) throws(Error) {
+        try self.init(ascii: bytes[...])
+    }
+
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         guard !bytes.isEmpty else { throw Error.missingAtSign }

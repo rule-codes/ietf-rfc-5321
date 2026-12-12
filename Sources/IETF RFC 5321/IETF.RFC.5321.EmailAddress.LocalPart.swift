@@ -19,25 +19,25 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try self.init(ascii: [Byte](bytes))
+    }
 
-        let codes: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            var built: [ASCII.Code] = []
-            built.reserveCapacity(bytes.count)
-            for byte in bytes {
-                built.append(try ASCII.Code(byte))
+    public init(ascii bytes: [Byte]) throws(Error) {
+        for byte in bytes {
+            do throws(ASCII.Code.Error) {
+                _ = try ASCII.Code(byte)
+            } catch {
+                throw Error.nonASCII
             }
-            codes = built
-        } catch {
-            throw Error.nonASCII
         }
+        let codes = bytes.lazy.map { ASCII.Code(unchecked: $0) }
 
         guard let first = codes.first, let last = codes.last else { throw Error.empty }
         guard codes.count <= Limits.maxLength else {
             throw Error.tooLong(codes.count)
         }
 
-        let rawValue = String(decoding: codes.lazy.map({ $0.underlying }), as: UTF8.self)
+        var rawValue: String { String(decoding: bytes, as: UTF8.self) }
 
         if first == ASCII.Code.quotationMark {
             guard last == ASCII.Code.quotationMark, codes.count >= 2 else {
@@ -68,7 +68,7 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
                 throw Error.invalidQuotedString(rawValue)
             }
 
-            self.bytes = [Byte](bytes)
+            self.bytes = bytes
             self.format = .quoted
         } else {
 
@@ -118,7 +118,7 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
                 throw Error.invalidDotAtom(rawValue)
             }
 
-            self.bytes = [Byte](bytes)
+            self.bytes = bytes
             self.format = .dotAtom
         }
     }
