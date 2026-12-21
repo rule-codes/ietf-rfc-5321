@@ -59,7 +59,7 @@ let package = Package(
             name: "IETF RFC 5321 RFC 5322",
             dependencies: [
                 .target(name: "IETF RFC 5321"),
-                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["RFC_5322"])),
             ]
         ),
         .testTarget(
