@@ -1,14 +1,42 @@
 # ietf-rfc-5321
 
-Use this package when you need an email address in the strict ASCII form SMTP accepts in its envelope, for example to check a MAIL FROM or RCPT TO address before sending. Start from `IETF.RFC.`5321`.EmailAddress`. If the address may contain non-ASCII characters, use ietf-rfc-6531. For addresses in message headers, use ietf-rfc-5322. If you don't want to pick a standard, use email. For `Codable`, add the `IETF RFC 5321 Foundation Integration` product.
+Use this package when you need an email address in the strict ASCII form SMTP accepts in its envelope, for example to check a MAIL FROM or RCPT TO address before sending.
 
-## Laws
+Class: standard.
 
-- Text is read as a bare `local@domain`, or as a display name followed by the address in angle brackets. A display name in double quotes has its quotes and its `\"` and `\\` escapes removed.
-- The local part is either a dot-atom or a quoted string. A dot-atom uses letters, digits and the atext punctuation of RFC 5322, with no dot at the start, at the end or next to another dot. A quoted string holds printable ASCII, and only `"` and `\` may be escaped. The local part is kept exactly as written, quotes included.
-- The local part is at most 64 bytes, and the local part, `@` and domain together at most 254 bytes. The display name doesn't count.
-- The domain must be an RFC 1123 host name.
-- Everything must be ASCII, the display name included. Whitespace around a display name is trimmed, and a blank one becomes nil.
-- When written out, a display name is quoted, with `"` and `\` escaped, if it contains anything other than letters, digits and whitespace.
-- With `IETF RFC 5321 Foundation Integration`, an address and a local part each encode as their text form, and decoding validates it the same way.
-- With the product `IETF RFC 5321 RFC 5322` and the trait `RFC_5322`, an address converts to and from `IETF.RFC.`5322`.Mailbox`, keeping the display name.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/ietf-rfc-5321", branch: "main")`
+- `.product(name: "IETF RFC 5321", package: "ietf-rfc-5321")`
+- `.product(name: "IETF RFC 5321 Foundation Integration", package: "ietf-rfc-5321")`
+- `.product(name: "IETF RFC 5321 RFC 5322", package: "ietf-rfc-5321")`
+
+## Products
+
+- `IETF RFC 5321` (library)
+- `IETF RFC 5321 Foundation Integration` (library)
+- `IETF RFC 5321 RFC 5322` (library)
+
+## Traits
+
+- `RFC_5322`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### IETF_RFC_5321
+
+- `IETF.RFC.5321` (enum)
+- `IETF.RFC.5321.EmailAddress` (struct)
+- `IETF.RFC.5321.EmailAddress.Error` (enum)
+- `IETF.RFC.5321.EmailAddress.LocalPart` (struct)
+- `IETF.RFC.5321.EmailAddress.LocalPart.Error` (enum)
