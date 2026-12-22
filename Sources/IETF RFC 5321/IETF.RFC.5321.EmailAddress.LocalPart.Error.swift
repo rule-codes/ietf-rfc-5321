@@ -2,7 +2,7 @@ public import Byte
 
 extension IETF.RFC.`5321`.EmailAddress.LocalPart {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -41,3 +41,5 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart.Error: CustomStringConvertible 
         }
     }
 }
+
+extension IETF.RFC.`5321`.EmailAddress.LocalPart.Error: Swift.Hashable {}

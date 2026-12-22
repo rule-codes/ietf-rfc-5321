@@ -3,7 +3,7 @@ public import IETF_RFC_1123
 
 extension IETF.RFC.`5321`.EmailAddress {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case missingAtSign
 

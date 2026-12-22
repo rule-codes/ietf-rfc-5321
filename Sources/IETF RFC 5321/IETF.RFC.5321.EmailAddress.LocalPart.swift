@@ -3,7 +3,7 @@ public import Byte
 
 extension IETF.RFC.`5321`.EmailAddress {
 
-    @frozen public struct LocalPart: Hashable, Sendable {
+    @frozen public struct LocalPart: Hashable {
 
         package let bytes: [Byte]
 

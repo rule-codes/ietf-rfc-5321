@@ -77,3 +77,13 @@ struct `IETF.RFC.5321.EmailAddress.LocalPart Tests` {
         }
     }
 }
+
+extension `IETF.RFC.5321.EmailAddress.LocalPart Tests` {
+
+    @Test
+    func `a quoted string escapes a backslash`() throws {
+        let localPart = try IETF.RFC.`5321`.EmailAddress.LocalPart(#""a\\b""#)
+
+        #expect(localPart.description == #""a\\b""#)
+    }
+}

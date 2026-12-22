@@ -6,7 +6,7 @@ import Standard_Library_Extensions
 
 extension IETF.RFC.`5321` {
 
-    @frozen public struct EmailAddress: Hashable, Sendable {
+    @frozen public struct EmailAddress: Hashable {
 
         public let displayName: String?
 
@@ -48,10 +48,6 @@ extension IETF.RFC.`5321`.EmailAddress {
 
     public init(_ string: some StringProtocol) throws(Error) {
         try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
-    }
-
-    public init(ascii bytes: [Byte]) throws(Error) {
-        try self.init(ascii: bytes[...])
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
