@@ -48,3 +48,5 @@ extension IETF.RFC.`5321`.EmailAddress.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`5321`.EmailAddress.Error: Swift.Hashable {}
