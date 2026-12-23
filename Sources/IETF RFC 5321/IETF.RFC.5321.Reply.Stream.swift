@@ -15,13 +15,15 @@ extension IETF.RFC.`5321`.Reply {
 
         var failure: IETF.RFC.`5321`.Reply.Error?
 
-        public init() {}
+        let limit: IETF.RFC.`5321`.Limit
+
+        public init(limit: IETF.RFC.`5321`.Limit = .replyLine) {
+            self.limit = limit
+        }
     }
 }
 
 extension IETF.RFC.`5321`.Reply.Stream {
-
-    static let maximum = IETF.RFC.`5321`.Limit.replyLine.rawValue
 
     public var isEmpty: Bool {
         start == buffer.endIndex && code == nil
@@ -47,9 +49,9 @@ extension IETF.RFC.`5321`.Reply.Stream {
     }
 
     private mutating func line() throws(IETF.RFC.`5321`.Reply.Error) -> ArraySlice<Byte>? {
-        let window = buffer[start...].prefix(Self.maximum)
+        let window = limit.window(of: buffer[start...])
         guard let feed = window.firstIndex(of: ASCII.Code.lf.byte) else {
-            guard window.count < Self.maximum else { throw .lineTooLong }
+            guard limit.allows(window.count + 1) else { throw .lineTooLong }
             return nil
         }
         let line = window[..<feed]
@@ -69,7 +71,7 @@ extension IETF.RFC.`5321`.Reply.Stream {
         guard !isLast || tail.isEmpty || tail.first == ASCII.Code.space.byte else { throw .invalidSeparator }
 
         do throws(IETF.RFC.`5321`.Reply.Text.Error) {
-            lines.append(try IETF.RFC.`5321`.Reply.Text(ascii: tail.dropFirst()))
+            lines.append(try IETF.RFC.`5321`.Reply.Text(ascii: tail.dropFirst(), limit: limit))
         } catch {
             throw .invalidText(error)
         }

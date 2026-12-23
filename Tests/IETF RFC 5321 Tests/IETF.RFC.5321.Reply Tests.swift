@@ -122,3 +122,23 @@ struct `IETF.RFC.5321.Reply Tests` {
         }
     }
 }
+
+extension `IETF.RFC.5321.Reply Tests` {
+
+    @Test
+    func `a stream reads a longer line only under a longer limit`() throws {
+        let line = "334 " + String(repeating: "A", count: 1000) + "\r\n"
+
+        var narrow = IETF.RFC.`5321`.Reply.Stream()
+        narrow.append(line.utf8.map(Byte.init(bitPattern:)))
+        #expect(throws: IETF.RFC.`5321`.Reply.Error.lineTooLong) { try narrow.next() }
+
+        var wide = IETF.RFC.`5321`.Reply.Stream(limit: .init(rawValue: line.utf8.count))
+        wide.append(line.utf8.map(Byte.init(bitPattern:)))
+        #expect(try wide.next()?.lines.first?.description.utf8.count == 1000)
+
+        var short = IETF.RFC.`5321`.Reply.Stream(limit: .init(rawValue: line.utf8.dropLast().count))
+        short.append(line.utf8.map(Byte.init(bitPattern:)))
+        #expect(throws: IETF.RFC.`5321`.Reply.Error.lineTooLong) { try short.next() }
+    }
+}

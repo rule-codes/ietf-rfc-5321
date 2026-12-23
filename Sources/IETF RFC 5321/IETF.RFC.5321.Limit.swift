@@ -12,8 +12,12 @@ extension IETF.RFC.`5321` {
 
 extension IETF.RFC.`5321`.Limit {
 
-    func allows(_ count: Int) -> Bool {
+    public func allows(_ count: Int) -> Bool {
         count <= rawValue
+    }
+
+    func window<Bytes: Swift::Collection>(of bytes: Bytes) -> Bytes.SubSequence {
+        bytes.prefix(rawValue)
     }
 }
 
