@@ -36,7 +36,7 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
-        .package(url: "https://github.com/rule-codes/incits-4-1986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/incits-4", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
     ],
     targets: [
@@ -50,7 +50,7 @@ let package = Package(
                 .product(name: "IETF RFC 791", package: "ietf-rfc-791"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "INCITS 4 1986", package: "incits-4-1986"),
+                .product(name: "INCITS 4", package: "incits-4"),
             ]
         ),
         .target(

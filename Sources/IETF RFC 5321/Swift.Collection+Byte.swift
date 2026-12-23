@@ -1,6 +1,6 @@
 import ASCII
 import Byte
-import INCITS_4_1986
+import INCITS_4
 
 extension Swift::Collection where Element == Byte {
 
