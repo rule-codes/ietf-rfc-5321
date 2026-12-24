@@ -96,7 +96,7 @@ struct `IETF.RFC.5321.Reply Tests` {
         let reply = try #require(try stream.next())
         let offer = try #require(IETF.RFC.`5321`.Extension.Offer(reply))
 
-        #expect(offer.greeting.description == "foo.com greets bar.com")
+        #expect(offer.line.description == "foo.com greets bar.com")
         #expect(offer.extensions.map(\.keyword.description) == ["8BITMIME", "SIZE", "AUTH", "HELP"])
         #expect(try offer[.init("size")]?.parameters == ["1000"])
         #expect(try offer[.init("AUTH")]?.parameters == ["PLAIN", "LOGIN"])
@@ -140,5 +140,86 @@ extension `IETF.RFC.5321.Reply Tests` {
         var short = IETF.RFC.`5321`.Reply.Stream(limit: .init(rawValue: line.utf8.dropLast().count))
         short.append(line.utf8.map(Byte.init(bitPattern:)))
         #expect(throws: IETF.RFC.`5321`.Reply.Error.lineTooLong) { try short.next() }
+    }
+}
+
+extension `IETF.RFC.5321.Reply Tests` {
+
+    @Test(arguments: [
+        (IETF.RFC.`5321`.Reply.Code.systemStatus, UInt16(211)), (.help, 214), (.ready, 220), (.closing, 221),
+        (.completed, 250), (.forwarding, 251), (.unverified, 252), (.startInput, 354), (.unavailable, 421),
+        (.mailboxBusy, 450), (.localError, 451), (.insufficientStorage, 452), (.parametersNotAccommodated, 455),
+        (.unrecognizedCommand, 500), (.invalidParameters, 501), (.commandNotImplemented, 502), (.badSequence, 503),
+        (.parameterNotImplemented, 504), (.mailboxUnavailable, 550), (.userNotLocal, 551), (.exceededStorage, 552),
+        (.mailboxNameNotAllowed, 553), (.transactionFailed, 554), (.parametersNotRecognized, 555),
+    ])
+    func `a named code has its number and its recommended text`(code: IETF.RFC.`5321`.Reply.Code, number: UInt16) {
+        #expect(code.rawValue == number)
+        #expect(code.text != nil)
+    }
+
+    @Test
+    func `the recommended text is that of the RFC`() throws {
+        #expect(IETF.RFC.`5321`.Reply.Code.completed.text?.description == "Requested mail action okay, completed")
+        #expect(IETF.RFC.`5321`.Reply.Code.badSequence.text?.description == "Bad sequence of commands")
+        #expect(IETF.RFC.`5321`.Reply.Code(rawValue: 235)?.text == nil)
+    }
+
+    @Test
+    func `552 in answer to RCPT is for now, and by its digit otherwise for good`() throws {
+        #expect(IETF.RFC.`5321`.Reply.Code.exceededStorage.recipientClass == .transientNegative)
+        #expect(IETF.RFC.`5321`.Reply.Code.exceededStorage.class == .permanentNegative)
+        #expect(IETF.RFC.`5321`.Reply.Code.mailboxUnavailable.recipientClass == .permanentNegative)
+        #expect(IETF.RFC.`5321`.Reply.Code.insufficientStorage.recipientClass == .transientNegative)
+        #expect(IETF.RFC.`5321`.Reply.Code.completed.recipientClass == .positiveCompletion)
+    }
+
+    @Test
+    func `251 and 551 give the forward path, and are written with it`() throws {
+        let path = try IETF.RFC.`5321`.Path.Forward(ascii: "<Jones@XYZ.COM>".wire)
+        let forwarding = IETF.RFC.`5321`.Reply.forwarding(to: path)
+        let moved = IETF.RFC.`5321`.Reply.userNotLocal(tryAt: path)
+
+        #expect(String(wire: [Byte](forwarding)) == "251 User not local; will forward to <Jones@XYZ.COM>\r\n")
+        #expect(String(wire: [Byte](moved)) == "551 User not local; please try <Jones@XYZ.COM>\r\n")
+        #expect(forwarding.forwardPath == path)
+        #expect(moved.forwardPath == path)
+        #expect(try IETF.RFC.`5321`.Reply(.userNotLocal, .init("no such user")).forwardPath == nil)
+        #expect(try IETF.RFC.`5321`.Reply(.userNotLocal, .init("try <nobody>")).forwardPath == nil)
+        #expect(try IETF.RFC.`5321`.Reply(.completed, .init("<Jones@XYZ.COM>")).forwardPath == nil)
+    }
+
+    @Test
+    func `a code may be followed by only a space`() throws {
+        var stream = IETF.RFC.`5321`.Reply.Stream()
+        stream.append("250 \r\n".wire)
+        #expect(try stream.next() == .init(.completed, .empty))
+    }
+
+    @Test
+    func `text in a reply may begin with numbers`() throws {
+        var stream = IETF.RFC.`5321`.Reply.Stream()
+        stream.append("250-First line\r\n250-Second line\r\n250-234 Text beginning with numbers\r\n250 The last line\r\n".wire)
+        let reply = try #require(try stream.next())
+        #expect(reply.lines.map(\.description) == ["First line", "Second line", "234 Text beginning with numbers", "The last line"])
+    }
+
+    @Test(arguments: [
+        ("250-Jon Postel <Postel@isi.edu>", "Jon Postel", "Postel@isi.edu"),
+        ("250-Fred Fonebone <Fonebone@physics.foo-u.edu>", "Fred Fonebone", "Fonebone@physics.foo-u.edu"),
+        ("250 Sam Q. Smith <SQSmith@specific.generic.com>", "Sam Q. Smith", "SQSmith@specific.generic.com"),
+        ("553-Joe Smith <jsmith@foo.com>", "Joe Smith", "jsmith@foo.com"),
+        ("553- <hsmith@foo.com>", nil, "hsmith@foo.com"),
+        ("250 Mark Crispin <Admin.MRC@foo.com>", "Mark Crispin", "Admin.MRC@foo.com"),
+    ])
+    func `a line of a VRFY or EXPN answer is read as a name with a mailbox`(
+        line: String,
+        name: String?,
+        address: String
+    ) throws {
+        let text = try IETF.RFC.`5321`.Reply.Text(String(line.dropFirst(4)))
+        let email = try IETF.RFC.`5321`.EmailAddress(text.description)
+        #expect(email.displayName == name)
+        #expect(email.address == address)
     }
 }

@@ -25,3 +25,15 @@ extension IETF.RFC.`5321`.Command {
         case invalidArgument(_ error: IETF.RFC.`5321`.Argument.Error)
     }
 }
+
+extension IETF.RFC.`5321`.Command.Error {
+
+    public var code: IETF.RFC.`5321`.Reply.Code {
+        switch self {
+        case .tooLong, .unterminated, .invalidByte, .unrecognized: .unrecognizedCommand
+
+        case .missingArgument, .unexpectedArgument, .invalidHost, .invalidPath, .invalidParameter, .invalidArgument:
+            .invalidParameters
+        }
+    }
+}
