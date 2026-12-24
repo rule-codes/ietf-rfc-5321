@@ -47,10 +47,15 @@ extension IETF.RFC.`5321` {
 extension IETF.RFC.`5321`.EmailAddress {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        try self.init(parsing: String(string).utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        try self.init(parsing: [Byte](bytes))
+    }
+
+    init<Bytes: Swift::Collection>(parsing bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         guard !bytes.isEmpty else { throw Error.missingAtSign }
 
@@ -141,7 +146,7 @@ extension IETF.RFC.`5321`.EmailAddress {
         _ bytes: Bytes
     ) throws(Error) -> IETF.RFC.`1123`.Domain where Bytes.Element == Byte {
         do throws(IETF.RFC.`1123`.Domain.Error) {
-            return try IETF.RFC.`1123`.Domain(ascii: bytes)
+            return try IETF.RFC.`5321`.Host.domain(parsing: bytes)
         } catch {
             throw Error.invalidDomain(error)
         }

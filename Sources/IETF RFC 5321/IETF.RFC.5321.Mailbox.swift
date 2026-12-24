@@ -28,10 +28,15 @@ extension IETF.RFC.`5321` {
 extension IETF.RFC.`5321`.Mailbox {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        try self.init(parsing: String(string).utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        try self.init(parsing: [Byte](bytes))
+    }
+
+    init<Bytes: Swift::Collection>(parsing bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         guard let at = bytes.firstUnquotedIndex(of: ASCII.Code.commercialAt.byte) else {
             throw Error.missingAtSign
@@ -46,7 +51,7 @@ extension IETF.RFC.`5321`.Mailbox {
 
         let host: IETF.RFC.`5321`.Host
         do throws(IETF.RFC.`5321`.Host.Error) {
-            host = try IETF.RFC.`5321`.Host(ascii: bytes[bytes.index(after: at)...])
+            host = try IETF.RFC.`5321`.Host(parsing: bytes[bytes.index(after: at)...])
         } catch {
             throw Error.invalidHost(error)
         }

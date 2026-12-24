@@ -28,10 +28,15 @@ extension IETF.RFC.`5321`.Parameter {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try self.init(parsing: [Byte](bytes))
+    }
+
+    init<Bytes: Swift::Collection>(parsing bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
         let equals = bytes.firstIndex(of: ASCII.Code.equalsSign.byte)
         let keyword: IETF.RFC.`5321`.Keyword
         do throws(IETF.RFC.`5321`.Keyword.Error) {
-            keyword = try IETF.RFC.`5321`.Keyword(ascii: bytes[..<(equals ?? bytes.endIndex)])
+            keyword = try IETF.RFC.`5321`.Keyword(parsing: bytes[..<(equals ?? bytes.endIndex)])
         } catch {
             throw Error.invalidKeyword(error)
         }

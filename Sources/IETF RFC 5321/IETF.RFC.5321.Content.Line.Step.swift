@@ -1,6 +1,6 @@
 extension IETF.RFC.`5321`.Content.Line {
 
-    enum Step {
+    @usableFromInline enum Step {
 
         case text
 

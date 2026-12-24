@@ -1,15 +1,15 @@
-import ASCII
+public import ASCII
 public import Byte
 
 extension IETF.RFC.`5321`.Content {
 
     public struct Reader: Sendable, Hashable {
 
-        var line = Line()
+        @usableFromInline var line = Line()
 
-        var isStuffed = false
+        @usableFromInline var isStuffed = false
 
-        var failure: IETF.RFC.`5321`.Content.Error?
+        @usableFromInline var failure: IETF.RFC.`5321`.Content.Error?
 
         public init() {}
     }
@@ -17,6 +17,7 @@ extension IETF.RFC.`5321`.Content {
 
 extension IETF.RFC.`5321`.Content.Reader {
 
+    @inlinable
     public mutating func read<Bytes: Swift::Collection>(
         _ bytes: Bytes,
         into output: inout [Byte]

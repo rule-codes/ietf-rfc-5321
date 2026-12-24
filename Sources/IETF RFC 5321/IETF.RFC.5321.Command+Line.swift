@@ -10,7 +10,8 @@ extension IETF.RFC.`5321`.Command {
     ) throws(Error) where Bytes.Element == Byte {
         let line = [Byte](bytes)
         guard limit.allows(line.count) else { throw Error.tooLong(line.count) }
-        guard line.suffix(2) == [ASCII.Code.cr.byte, ASCII.Code.lf.byte] else { throw Error.unterminated }
+        guard line.last == ASCII.Code.lf.byte, line.dropLast().last == ASCII.Code.cr.byte
+        else { throw Error.unterminated }
 
         var text = line.dropLast(2)
         while let last = text.last, last == ASCII.Code.space.byte || last == ASCII.Code.htab.byte {
@@ -65,7 +66,7 @@ extension IETF.RFC.`5321`.Command {
     private static func host(_ rest: ArraySlice<Byte>) throws(Error) -> IETF.RFC.`5321`.Host {
         guard !rest.isEmpty else { throw Error.missingArgument }
         do throws(IETF.RFC.`5321`.Host.Error) {
-            return try IETF.RFC.`5321`.Host(ascii: rest)
+            return try IETF.RFC.`5321`.Host(parsing: rest)
         } catch {
             throw Error.invalidHost(error)
         }
@@ -74,7 +75,7 @@ extension IETF.RFC.`5321`.Command {
     private static func domain(_ rest: ArraySlice<Byte>) throws(Error) -> IETF.RFC.`1123`.Domain {
         guard !rest.isEmpty else { throw Error.missingArgument }
         do throws(IETF.RFC.`1123`.Domain.Error) {
-            return try IETF.RFC.`1123`.Domain(ascii: rest)
+            return try IETF.RFC.`5321`.Host.domain(parsing: rest)
         } catch {
             throw Error.invalidHost(.invalidDomain(error))
         }
@@ -110,7 +111,7 @@ extension IETF.RFC.`5321`.Command {
         let words = tail.dropFirst().split(separator: separator, omittingEmptySubsequences: false)
         let parameters = try words.map { (word: ArraySlice<Byte>) throws(Error) -> IETF.RFC.`5321`.Parameter in
             do throws(IETF.RFC.`5321`.Parameter.Error) {
-                return try IETF.RFC.`5321`.Parameter(ascii: word)
+                return try IETF.RFC.`5321`.Parameter(parsing: word)
             } catch {
                 throw Error.invalidParameter(error)
             }

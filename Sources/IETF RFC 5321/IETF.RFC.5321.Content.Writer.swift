@@ -1,13 +1,13 @@
-import ASCII
+public import ASCII
 public import Byte
 
 extension IETF.RFC.`5321`.Content {
 
     public struct Writer: Sendable, Hashable {
 
-        var line = Line()
+        @usableFromInline var line = Line()
 
-        var failure: IETF.RFC.`5321`.Content.Error?
+        @usableFromInline var failure: IETF.RFC.`5321`.Content.Error?
 
         public init() {}
     }
@@ -15,6 +15,7 @@ extension IETF.RFC.`5321`.Content {
 
 extension IETF.RFC.`5321`.Content.Writer {
 
+    @inlinable
     public mutating func write(
         _ bytes: some Swift::Collection<Byte>,
         into output: inout [Byte]
