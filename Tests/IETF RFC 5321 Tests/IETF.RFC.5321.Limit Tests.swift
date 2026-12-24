@@ -18,6 +18,12 @@ struct `IETF.RFC.5321.Limit Tests` {
     }
 
     @Test
+    func `a message loops above 100 Received fields`() {
+        #expect(IETF.RFC.`5321`.Limit.received.allows(100))
+        #expect(!IETF.RFC.`5321`.Limit.received.allows(101))
+    }
+
+    @Test
     func `the timeouts are those of section 4.5.3`() {
         let seconds = IETF.RFC.`5321`.Timeout.allCases.map(\.duration.components.seconds)
 

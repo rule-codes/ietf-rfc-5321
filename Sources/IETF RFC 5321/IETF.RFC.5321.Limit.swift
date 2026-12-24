@@ -38,4 +38,6 @@ extension IETF.RFC.`5321`.Limit {
     public static let content = Self(rawValue: 65_536)
 
     public static let recipients = Self(rawValue: 100)
+
+    public static let received = Self(rawValue: 100)
 }

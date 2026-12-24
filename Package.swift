@@ -36,6 +36,7 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
         .package(url: "https://github.com/rule-codes/incits-4", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
     ],
@@ -64,6 +65,10 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 5321"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["RFC_5322"])),
+                .product(name: "IETF RFC 1123", package: "ietf-rfc-1123", condition: .when(traits: ["RFC_5322"])),
+                .product(name: "ASCII", package: "ascii", condition: .when(traits: ["RFC_5322"])),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["RFC_5322"])),
+                .product(name: "Cursor", package: "cursor", condition: .when(traits: ["RFC_5322"])),
             ]
         ),
         .testTarget(
@@ -72,6 +77,7 @@ let package = Package(
                 .target(name: "IETF RFC 5321 RFC 5322"),
                 .target(name: "IETF RFC 5321"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["RFC_5322"])),
+                .product(name: "Byte", package: "byte"),
             ]
         ),
         .testTarget(
