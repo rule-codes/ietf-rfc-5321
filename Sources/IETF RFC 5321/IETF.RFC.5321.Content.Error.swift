@@ -7,5 +7,7 @@ extension IETF.RFC.`5321`.Content {
         case loneLineFeed
 
         case lineTooLong
+
+        case eightBitByte
     }
 }

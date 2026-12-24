@@ -1,0 +1,67 @@
+import Byte
+import IETF_RFC_5321
+import Testing
+
+@Suite
+struct `IETF.RFC.5321.Session Tests` {
+
+    private func command(_ line: String) throws -> IETF.RFC.`5321`.Command {
+        try .init(ascii: [Byte](utf8: line + "\r\n"))
+    }
+
+    private func session(_ lines: [String]) throws -> IETF.RFC.`5321`.Session {
+        var session = IETF.RFC.`5321`.Session()
+        for line in lines { try session.accept(try command(line)) }
+        return session
+    }
+
+    @Test
+    func `the transaction of appendix D.1 ends in an envelope`() throws {
+        var session = try session([
+            "EHLO bar.com", "MAIL FROM:<Smith@bar.com>", "RCPT TO:<Jones@foo.com>", "RCPT TO:<Brown@foo.com>", "DATA",
+        ])
+        #expect(session.isReceivingData)
+        #expect(!session.allows(try command("NOOP")))
+
+        let envelope = try session.endData()
+
+        #expect(envelope.reversePath.description == "<Smith@bar.com>")
+        #expect(envelope.forwardPaths.map(\.description) == ["<Jones@foo.com>", "<Brown@foo.com>"])
+        #expect(session.reversePath == nil)
+        #expect(session.recipients.isEmpty)
+        #expect(session.allows(try command("MAIL FROM:<Smith@bar.com>")))
+    }
+
+    @Test(arguments: [
+        ([String](), "MAIL FROM:<Smith@bar.com>"),
+        (["EHLO bar.com"], "RCPT TO:<Jones@foo.com>"),
+        (["EHLO bar.com"], "DATA"),
+        (["EHLO bar.com", "MAIL FROM:<Smith@bar.com>"], "DATA"),
+        (["EHLO bar.com", "MAIL FROM:<Smith@bar.com>"], "MAIL FROM:<Smith@bar.com>"),
+        (["QUIT"], "NOOP"),
+    ])
+    func `a command out of order is answered 503 and changes nothing`(before: [String], refused: String) throws {
+        var session = try session(before)
+        let held = session
+
+        #expect(throws: IETF.RFC.`5321`.Session.Error.badSequence) {
+            try session.accept(try command(refused))
+        }
+        #expect(session == held)
+        #expect(IETF.RFC.`5321`.Session.Error.badSequence.code == .badSequence)
+    }
+
+    @Test(arguments: ["NOOP", "HELP", "EXPN list", "VRFY Smith", "RSET"])
+    func `some commands are allowed at any time`(line: String) throws {
+        #expect(try session([]).allows(try command(line)))
+    }
+
+    @Test(arguments: ["RSET", "EHLO bar.com", "QUIT"])
+    func `RSET, a new EHLO and QUIT end the transaction`(line: String) throws {
+        let session = try session(["EHLO bar.com", "MAIL FROM:<Smith@bar.com>", "RCPT TO:<Jones@foo.com>", line])
+
+        #expect(session.reversePath == nil)
+        #expect(session.recipients.isEmpty)
+        #expect(session.isClosed == (line == "QUIT"))
+    }
+}

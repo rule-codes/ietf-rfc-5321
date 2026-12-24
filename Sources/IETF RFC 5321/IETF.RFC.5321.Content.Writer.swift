@@ -9,7 +9,11 @@ extension IETF.RFC.`5321`.Content {
 
         @usableFromInline var failure: IETF.RFC.`5321`.Content.Error?
 
-        public init() {}
+        @usableFromInline let allowsEightBit: Bool
+
+        public init(allowsEightBit: Bool = false) {
+            self.allowsEightBit = allowsEightBit
+        }
     }
 }
 
@@ -23,6 +27,9 @@ extension IETF.RFC.`5321`.Content.Writer {
         if let failure { throw failure }
         do throws(IETF.RFC.`5321`.Content.Error) {
             for byte in bytes {
+                guard allowsEightBit || byte.bitPattern < 0x80 else {
+                    throw IETF.RFC.`5321`.Content.Error.eightBitByte
+                }
                 let isStuffed = line.isAtStart && byte == ASCII.Code.period.byte
                 switch try line.take(byte) {
                 case .held: break
@@ -50,6 +57,6 @@ extension IETF.RFC.`5321`.Content.Writer {
         }
         let mark = line.isAtStart ? ".\r\n" : "\r\n.\r\n"
         output.append(contentsOf: mark.utf8.lazy.map(Byte.init(bitPattern:)))
-        self = Self()
+        line = IETF.RFC.`5321`.Content.Line()
     }
 }

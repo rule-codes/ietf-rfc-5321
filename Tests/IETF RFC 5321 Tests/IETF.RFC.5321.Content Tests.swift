@@ -111,3 +111,30 @@ struct `IETF.RFC.5321.Content Tests` {
         #expect(String(wire: output) == "a")
     }
 }
+
+extension `IETF.RFC.5321.Content Tests` {
+
+    @Test
+    func `a byte with the high bit set is refused unless the writer is told it is allowed`() throws {
+        var output: [Byte] = []
+        var strict = IETF.RFC.`5321`.Content.Writer()
+        #expect(throws: IETF.RFC.`5321`.Content.Error.eightBitByte) {
+            try strict.write([Byte](utf8: "é"), into: &output)
+        }
+        #expect(output.isEmpty)
+
+        var writer = IETF.RFC.`5321`.Content.Writer(allowsEightBit: true)
+        try writer.write([Byte](utf8: "é"), into: &output)
+        #expect(output == [Byte](utf8: "é"))
+    }
+
+    @Test
+    func `control characters below 128 pass unchanged`() throws {
+        let controls = (UInt8(0)..<32).filter { $0 != 10 && $0 != 13 }.map(Byte.init(bitPattern:))
+        var output: [Byte] = []
+        var writer = IETF.RFC.`5321`.Content.Writer()
+        try writer.write(controls + [Byte(bitPattern: 127)], into: &output)
+
+        #expect(output == controls + [Byte(bitPattern: 127)])
+    }
+}
