@@ -15,5 +15,11 @@
             #expect(address.displayName == "Jane")
             #expect(try IETF.RFC.`5322`.Mailbox(address) == mailbox)
         }
+
+        @Test
+        func `a mailbox whose domain is not a host name has no RFC 5321 address`() throws {
+            let mailbox = try IETF.RFC.`5322`.Mailbox("jane@my_host.example")
+            #expect(throws: IETF.RFC.`5321`.EmailAddress.Error.self) { try IETF.RFC.`5321`.EmailAddress(mailbox) }
+        }
     }
 #endif
