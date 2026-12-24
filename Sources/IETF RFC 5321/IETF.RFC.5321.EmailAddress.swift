@@ -59,7 +59,7 @@ extension IETF.RFC.`5321`.EmailAddress {
     where Bytes.Element == Byte {
         guard !bytes.isEmpty else { throw Error.missingAtSign }
 
-        if let openAngle = bytes.firstIndex(of: ASCII.Code.lessThanSign.byte) {
+        if let openAngle = bytes.firstUnquotedIndex(of: ASCII.Code.lessThanSign.byte) {
             guard
                 let closeAngle = Self.lastIndex(
                     of: ASCII.Code.greaterThanSign.byte,

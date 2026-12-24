@@ -3,7 +3,7 @@ public import Byte
 
 extension IETF.RFC.`5321`.EmailAddress {
 
-    @frozen public struct LocalPart: Hashable {
+    @frozen public struct LocalPart {
 
         package let bytes: [Byte]
 
@@ -49,8 +49,7 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
                 if escaped {
                     escaped = false
 
-                    guard code == ASCII.Code.quotationMark || code == ASCII.Code.reverseSolidus
-                    else {
+                    guard code.isPrintable else {
                         throw Error.invalidQuotedString(rawValue)
                     }
                 } else if code == ASCII.Code.reverseSolidus {
@@ -75,30 +74,9 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
             var lastWasDot = false
 
             for (offset, code) in codes.enumerated() {
-                let isAtext =
-                    code.isLetter || code.isDigit || code == ASCII.Code.exclamationMark
-                    || code == ASCII.Code.numberSign
-                    || code == ASCII.Code.dollarSign
-                    || code == ASCII.Code.percentSign
-                    || code == ASCII.Code.ampersand
-                    || code == ASCII.Code.apostrophe
-                    || code == ASCII.Code.asterisk
-                    || code == ASCII.Code.plus
-                    || code == ASCII.Code.hyphen
-                    || code == ASCII.Code.solidus
-                    || code == ASCII.Code.equalsSign
-                    || code == ASCII.Code.questionMark
-                    || code == ASCII.Code.circumflex
-                    || code == ASCII.Code.underscore
-                    || code == ASCII.Code.graveAccent
-                    || code == ASCII.Code.leftCurlyBracket
-                    || code == ASCII.Code.verticalLine
-                    || code == ASCII.Code.rightCurlyBracket
-                    || code == ASCII.Code.tilde
-
                 let isDot = code == ASCII.Code.period
 
-                guard isAtext || isDot else {
+                guard code.byte.isAtext || isDot else {
                     throw Error.invalidCharacter(rawValue, byte: code.byte)
                 }
 
@@ -121,6 +99,53 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
             self.bytes = bytes
             self.format = .dotAtom
         }
+    }
+}
+
+extension IETF.RFC.`5321`.EmailAddress.LocalPart {
+
+    var content: [Byte] {
+        guard format == .quoted else { return bytes }
+        var content: [Byte] = []
+        content.reserveCapacity(bytes.count - 2)
+        var escaped = false
+        for byte in bytes.dropFirst().dropLast() {
+            if !escaped, byte == ASCII.Code.reverseSolidus.byte {
+                escaped = true
+            } else {
+                content.append(byte)
+                escaped = false
+            }
+        }
+        return content
+    }
+
+    public var canonical: Self {
+        let content = content
+        let atoms = content.split(separator: ASCII.Code.period.byte, omittingEmptySubsequences: false)
+        guard !atoms.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isAtext) }) else {
+            return Self(bytes: content, format: .dotAtom)
+        }
+        var quoted: [Byte] = [ASCII.Code.quotationMark.byte]
+        for byte in content {
+            if byte == ASCII.Code.quotationMark.byte || byte == ASCII.Code.reverseSolidus.byte {
+                quoted.append(ASCII.Code.reverseSolidus.byte)
+            }
+            quoted.append(byte)
+        }
+        quoted.append(ASCII.Code.quotationMark.byte)
+        return Self(bytes: quoted, format: .quoted)
+    }
+}
+
+extension IETF.RFC.`5321`.EmailAddress.LocalPart: Hashable {
+
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.content == rhs.content
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(content)
     }
 }
 

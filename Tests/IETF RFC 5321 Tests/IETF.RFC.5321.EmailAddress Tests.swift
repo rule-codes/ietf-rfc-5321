@@ -180,3 +180,15 @@ struct `IETF.RFC.5321.EmailAddress Tests` {
         #expect(first.displayName == nil && second.displayName == nil)
     }
 }
+
+extension `IETF.RFC.5321.EmailAddress Tests` {
+
+    @Test
+    func `an angle bracket inside a quoted local part is not an angle-addr`() throws {
+        let email = try IETF.RFC.`5321`.EmailAddress(#""a<b"@x.com"#)
+
+        #expect(email.localPart.description == #""a<b""#)
+        #expect(email.displayName == nil)
+        #expect(try IETF.RFC.`5321`.EmailAddress(#""J <D>" <"a<b"@x.com>"#).displayName == "J <D>")
+    }
+}

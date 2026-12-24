@@ -107,3 +107,20 @@ struct `IETF.RFC.5321.Command Tests` {
         #expect(throws: IETF.RFC.`5321`.Reply.Text.Error.self) { try IETF.RFC.`5321`.Reply.Text(text) }
     }
 }
+
+extension `IETF.RFC.5321.Command Tests` {
+
+    @Test(arguments: ["EHLO bar.com.", "HELO bar.com."])
+    func `EHLO and HELO refuse a domain with a dot at its end`(line: String) {
+        #expect(throws: IETF.RFC.`5321`.Command.Error.invalidHost(.invalidDomain(.invalidLabel(.empty)))) {
+            try IETF.RFC.`5321`.Command(ascii: "\(line)\r\n".wire)
+        }
+    }
+
+    @Test(arguments: ["VRFY", "EXPN", "NOOP", "HELP"])
+    func `an argument outside atext is read without quotes and written quoted`(verb: String) throws {
+        let command = try IETF.RFC.`5321`.Command(ascii: "\(verb) smith@a.com\r\n".wire)
+
+        #expect(try String(wire: [Byte](command)) == "\(verb) \"smith@a.com\"\r\n")
+    }
+}

@@ -44,13 +44,17 @@ extension IETF.RFC.`5321`.Host {
         parsing bytes: Bytes
     ) throws(IETF.RFC.`1123`.Domain.Error) -> IETF.RFC.`1123`.Domain
     where Bytes.Element == Byte {
-        guard bytes.allSatisfy({ ASCII.Validation.isASCII($0.bitPattern) }) else {
-            return try IETF.RFC.`1123`.Domain(ascii: [Byte](bytes))
+        let domain: IETF.RFC.`1123`.Domain
+        if bytes.allSatisfy({ ASCII.Validation.isASCII($0.bitPattern) }) {
+            var text = ""
+            text.unicodeScalars.reserveCapacity(bytes.count)
+            for byte in bytes { text.unicodeScalars.append(UnicodeScalar(byte.bitPattern)) }
+            domain = try IETF.RFC.`1123`.Domain(text)
+        } else {
+            domain = try IETF.RFC.`1123`.Domain(ascii: [Byte](bytes))
         }
-        var text = ""
-        text.unicodeScalars.reserveCapacity(bytes.count)
-        for byte in bytes { text.unicodeScalars.append(UnicodeScalar(byte.bitPattern)) }
-        return try IETF.RFC.`1123`.Domain(text)
+        guard !domain.isFullyQualified else { throw .invalidLabel(.empty) }
+        return domain
     }
 }
 

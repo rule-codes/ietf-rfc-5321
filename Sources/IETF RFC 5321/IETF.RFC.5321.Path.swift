@@ -33,7 +33,7 @@ extension IETF.RFC.`5321`.Path {
         for hop in content[..<colon].split(separator: ASCII.Code.comma.byte, omittingEmptySubsequences: false) {
             guard hop.first == ASCII.Code.commercialAt.byte else { throw Error.invalidRoute }
             do throws(IETF.RFC.`1123`.Domain.Error) {
-                _ = try IETF.RFC.`1123`.Domain(ascii: hop.dropFirst())
+                _ = try IETF.RFC.`5321`.Host.domain(parsing: hop.dropFirst())
             } catch {
                 throw Error.invalidRoute
             }

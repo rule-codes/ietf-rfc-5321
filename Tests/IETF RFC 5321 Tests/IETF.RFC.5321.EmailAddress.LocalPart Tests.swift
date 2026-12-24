@@ -87,3 +87,46 @@ extension `IETF.RFC.5321.EmailAddress.LocalPart Tests` {
         #expect(localPart.description == #""a\\b""#)
     }
 }
+
+extension `IETF.RFC.5321.EmailAddress.LocalPart Tests` {
+
+    @Test
+    func `a quoted string escapes any printable character, as the RFC shows`() throws {
+        let localPart = try IETF.RFC.`5321`.EmailAddress.LocalPart(#""Joe\,Smith""#)
+
+        #expect(localPart.description == #""Joe\,Smith""#)
+        #expect(try localPart == .init(#""Joe,Smith""#))
+        #expect(try IETF.RFC.`5321`.EmailAddress.LocalPart(#""a\ b""#) == .init(#""a b""#))
+    }
+
+    @Test(arguments: [
+        (#""smith""#, "smith"),
+        (#""sm\ith""#, "smith"),
+        (#""first.last""#, "first.last"),
+        (#""Joe\,Smith""#, #""Joe,Smith""#),
+        (#""a\"b\\c""#, #""a\"b\\c""#),
+        (#"".dot""#, #"".dot""#),
+        (#""""#, #""""#),
+    ])
+    func `the canonical form has the least quoting and is equal`(written: String, least: String) throws {
+        let localPart = try IETF.RFC.`5321`.EmailAddress.LocalPart(written)
+
+        #expect(localPart.canonical.description == least)
+        #expect(localPart.canonical == localPart)
+        #expect(localPart.canonical.hashValue == localPart.hashValue)
+    }
+
+    @Test
+    func `the case of a local part counts`() throws {
+        #expect(try IETF.RFC.`5321`.EmailAddress.LocalPart("Smith") != .init("smith"))
+        #expect(try IETF.RFC.`5321`.EmailAddress.LocalPart(#""Smith""#) != .init("smith"))
+    }
+
+    @Test
+    func `an empty quoted string is a local part`() throws {
+        let mailbox = try IETF.RFC.`5321`.Mailbox(#"""@a.com"#)
+
+        #expect(mailbox.localPart.description == #""""#)
+        #expect(mailbox.description == #"""@a.com"#)
+    }
+}
