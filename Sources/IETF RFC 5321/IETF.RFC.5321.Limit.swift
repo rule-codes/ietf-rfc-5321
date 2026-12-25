@@ -1,3 +1,5 @@
+public import Cardinal
+
 extension IETF.RFC.`5321` {
 
     @frozen public struct Limit: Hashable, Swift::RawRepresentable {
@@ -12,8 +14,12 @@ extension IETF.RFC.`5321` {
 
 extension IETF.RFC.`5321`.Limit {
 
-    public func allows(_ count: Int) -> Bool {
-        count <= rawValue
+    public func allows(_ count: Cardinal) -> Bool {
+        count <= Cardinal(UInt(clamping: rawValue))
+    }
+
+    package func allows(_ length: Int) -> Bool {
+        length <= rawValue
     }
 
     func window<Bytes: Swift::Collection>(of bytes: Bytes) -> Bytes.SubSequence {
