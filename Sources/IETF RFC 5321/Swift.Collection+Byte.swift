@@ -22,9 +22,9 @@ extension Swift::Collection where Element == Byte {
     }
 
     func hasPrefix(caseInsensitive text: String) -> Bool {
-        let start = prefix(text.utf8.count)
+        guard let codes = [ASCII.Code](ascii: text) else { return false }
+        let start = prefix(codes.count)
         guard start.allSatisfy({ ASCII.Validation.isASCII($0.bitPattern) }) else { return false }
-        return start.lazy.map(ASCII.Code.init(unchecked:)).ascii
-            .hasPrefix(caseInsensitive: [ASCII.Code].ascii.unchecked(text))
+        return start.lazy.map(ASCII.Code.init(unchecked:)).ascii.hasPrefix(caseInsensitive: codes)
     }
 }
