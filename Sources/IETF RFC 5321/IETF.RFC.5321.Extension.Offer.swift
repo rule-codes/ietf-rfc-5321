@@ -63,7 +63,7 @@ extension IETF.RFC.`5321`.Reply {
         self.init(
             .completed,
             offer.line,
-            following: offer.extensions.map(\.line) + offer.unrecognized
+            following: offer.extensions.map({ $0.line }) + offer.unrecognized
         )
     }
 }

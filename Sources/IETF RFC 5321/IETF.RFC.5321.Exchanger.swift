@@ -23,7 +23,7 @@ extension IETF.RFC.`5321`.Exchanger {
         }
 
         let own = Set(names)
-        if let lowest = exchangers.lazy.filter({ own.contains($0.host) }).map(\.preference).min() {
+        if let lowest = exchangers.lazy.filter({ own.contains($0.host) }).map({ $0.preference }).min() {
             exchangers.removeAll { $0.preference >= lowest }
         }
         guard !exchangers.isEmpty else { throw .noHostLeft }
@@ -31,6 +31,6 @@ extension IETF.RFC.`5321`.Exchanger {
         return exchangers.shuffled(using: &generator)
             .enumerated()
             .sorted { ($0.element.preference, $0.offset) < ($1.element.preference, $1.offset) }
-            .map(\.element.host)
+            .map({ $0.element.host })
     }
 }

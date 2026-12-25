@@ -24,7 +24,7 @@ extension IETF.RFC.`5321` {
 extension IETF.RFC.`5321`.Envelope {
 
     public var forwardPaths: [IETF.RFC.`5321`.Path.Forward] {
-        recipients.map(\.path)
+        recipients.map({ $0.path })
     }
 
     public func expanding(

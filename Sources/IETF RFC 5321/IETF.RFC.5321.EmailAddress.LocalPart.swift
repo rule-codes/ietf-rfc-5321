@@ -123,7 +123,7 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
     public var canonical: Self {
         let content = content
         let atoms = content.split(separator: ASCII.Code.period.byte, omittingEmptySubsequences: false)
-        guard !atoms.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isAtext) }) else {
+        guard !atoms.allSatisfy({ !$0.isEmpty && $0.allSatisfy({ $0.isAtext }) }) else {
             return Self(bytes: content, format: .dotAtom)
         }
         var quoted: [Byte] = [ASCII.Code.quotationMark.byte]

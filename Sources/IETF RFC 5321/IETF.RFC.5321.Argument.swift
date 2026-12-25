@@ -50,7 +50,7 @@ extension IETF.RFC.`5321`.Argument {
     }
 
     var line: [Byte] {
-        guard bytes.isEmpty || !bytes.allSatisfy(\.isAtext) else { return bytes }
+        guard bytes.isEmpty || !bytes.allSatisfy({ $0.isAtext }) else { return bytes }
         var line: [Byte] = [Self.quote]
         line.reserveCapacity(bytes.count + 2)
         for byte in bytes {
