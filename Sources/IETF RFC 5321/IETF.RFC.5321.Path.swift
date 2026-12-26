@@ -4,7 +4,7 @@ import IETF_RFC_1123
 
 extension IETF.RFC.`5321` {
 
-    @frozen public enum Path {}
+    public enum Path {}
 }
 
 extension IETF.RFC.`5321`.Path {
