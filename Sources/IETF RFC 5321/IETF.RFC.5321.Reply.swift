@@ -23,7 +23,7 @@ extension [Byte] {
 
     public init(_ reply: IETF.RFC.`5321`.Reply) {
         var text = ""
-        for line in reply.lines.dropLast() { text += "\(reply.code)-\(line)\r\n" }
+        for line in reply.lines.lazy.dropLast() { text += "\(reply.code)-\(line)\r\n" }
         if let last = reply.lines.last {
             text += last.bytes.isEmpty ? "\(reply.code)\r\n" : "\(reply.code) \(last)\r\n"
         }

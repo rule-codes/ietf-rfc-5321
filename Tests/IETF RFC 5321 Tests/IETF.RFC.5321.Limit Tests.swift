@@ -107,4 +107,15 @@ struct `IETF.RFC.5321.Limit Tests` {
             _ = try reader.read("a\(fits)".wire, into: &read)
         }
     }
+
+    @Test(arguments: [0, -1, Int.min])
+    func `a limit of zero or below lets no line through`(_ rawValue: Int) {
+        var commands = IETF.RFC.`5321`.Command.Stream(limit: .init(rawValue: rawValue))
+        commands.append("DATA\r\n".wire)
+        #expect(throws: IETF.RFC.`5321`.Command.Error.tooLong(1)) { try commands.next() }
+
+        var replies = IETF.RFC.`5321`.Reply.Stream(limit: .init(rawValue: rawValue))
+        replies.append("250 a\r\n".wire)
+        #expect(throws: IETF.RFC.`5321`.Reply.Error.lineTooLong) { try replies.next() }
+    }
 }

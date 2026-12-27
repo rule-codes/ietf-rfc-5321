@@ -57,9 +57,9 @@ extension IETF.RFC.`5321`.Session {
     }
 
     public mutating func endData() throws(Error) -> IETF.RFC.`5321`.Envelope {
-        guard isReceivingData, let reversePath else { throw Error.badSequence }
         let envelope: IETF.RFC.`5321`.Envelope
         do throws(IETF.RFC.`5321`.Envelope.Error) {
+            guard isReceivingData, let reversePath else { throw .noRecipients }
             envelope = try IETF.RFC.`5321`.Envelope(from: reversePath, parameters: parameters, to: recipients)
         } catch {
             throw Error.badSequence

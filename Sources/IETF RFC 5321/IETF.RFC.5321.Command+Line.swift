@@ -21,9 +21,11 @@ extension IETF.RFC.`5321`.Command {
             throw Error.invalidByte(byte)
         }
 
-        let verbEnd = text.firstIndex(of: ASCII.Code.space.byte) ?? text.endIndex
-        let verb = String(decoding: text[..<verbEnd], as: UTF8.self).uppercased()
-        try self.init(verb: verb, rest: text[verbEnd...].dropFirst())
+        let verb = text.prefix { $0 != ASCII.Code.space.byte }
+        try self.init(
+            verb: String(decoding: verb, as: UTF8.self).uppercased(),
+            rest: text.dropFirst(verb.count).dropFirst()
+        )
     }
 
     private init(verb: String, rest: ArraySlice<Byte>) throws(Error) {
@@ -97,15 +99,15 @@ extension IETF.RFC.`5321`.Command {
         guard rest.hasPrefix(caseInsensitive: label) else { throw Error.missingArgument }
         let text = rest.dropFirst(label.utf8.count)
 
-        let end: Int
+        let path: ArraySlice<Byte>
+        let tail: ArraySlice<Byte>
         do throws(IETF.RFC.`5321`.Path.Error) {
-            end = try IETF.RFC.`5321`.Path.end(of: text)
+            (path, tail) = try IETF.RFC.`5321`.Path.split(text)
         } catch {
             throw Error.invalidPath(error)
         }
 
-        let tail = text[end...]
-        guard let separator = tail.first else { return (text, []) }
+        guard let separator = tail.first else { return (path, []) }
         guard separator == ASCII.Code.space.byte else { throw Error.invalidPath(.trailingText) }
 
         let words = tail.dropFirst().split(separator: separator, omittingEmptySubsequences: false)
@@ -116,6 +118,6 @@ extension IETF.RFC.`5321`.Command {
                 throw Error.invalidParameter(error)
             }
         }
-        return (text[..<end], parameters)
+        return (path, parameters)
     }
 }

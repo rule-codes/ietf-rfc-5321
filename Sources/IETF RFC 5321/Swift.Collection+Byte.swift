@@ -1,30 +1,41 @@
 import ASCII
 import Byte
-import INCITS_4
 
 extension Swift::Collection where Element == Byte {
 
-    func firstUnquotedIndex(of target: Byte) -> Index? {
+    func cut(atUnquoted target: Byte) -> (head: SubSequence, tail: SubSequence)? {
         var isQuoted = false
         var isEscaped = false
-        return firstIndex { byte in
+        let found = firstIndex { byte in
             if isEscaped {
                 isEscaped = false
             } else if isQuoted, byte == ASCII.Code.reverseSolidus.byte {
                 isEscaped = true
             } else if byte == ASCII.Code.quotationMark.byte {
-                isQuoted.toggle()
+                isQuoted = !isQuoted
             } else {
                 return !isQuoted && byte == target
             }
             return false
         }
+        guard let index = found else { return nil }
+        return (self[..<index], self[index...].dropFirst())
+    }
+
+    func cut(atLast target: Byte) -> (head: SubSequence, tail: SubSequence)? {
+        guard let first = firstIndex(of: target) else { return nil }
+        var tail = self[first...].dropFirst()
+        while let next = tail.firstIndex(of: target) { tail = tail[next...].dropFirst() }
+        return (dropLast(tail.count).dropLast(), tail)
     }
 
     func hasPrefix(caseInsensitive text: String) -> Bool {
-        guard let codes = [ASCII.Code](ascii: text) else { return false }
-        let start = prefix(codes.count)
-        guard start.allSatisfy({ ASCII.Validation.isASCII($0.bitPattern) }) else { return false }
-        return start.lazy.map(ASCII.Code.init(unchecked:)).ascii.hasPrefix(caseInsensitive: codes)
+        prefix(text.utf8.count).elementsEqual(text.utf8) { byte, unit in
+            do throws(ASCII.Code.Error) {
+                return try ASCII.Code(byte).lowercased() == ASCII.Code(Byte(bitPattern: unit)).lowercased()
+            } catch {
+                return false
+            }
+        }
     }
 }

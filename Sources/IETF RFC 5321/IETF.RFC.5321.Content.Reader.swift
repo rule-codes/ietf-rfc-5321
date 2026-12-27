@@ -24,11 +24,9 @@ extension IETF.RFC.`5321`.Content.Reader {
     ) throws(IETF.RFC.`5321`.Content.Error) -> Bytes.SubSequence? where Bytes.Element == Byte {
         if let failure { throw failure }
         do throws(IETF.RFC.`5321`.Content.Error) {
-            var index = bytes.startIndex
-            while index != bytes.endIndex {
-                let byte = bytes[index]
-                bytes.formIndex(after: &index)
-
+            var count = 0
+            for byte in bytes {
+                count += 1
                 if line.isAtStart, !isStuffed, byte == ASCII.Code.period.byte {
                     isStuffed = true
                     continue
@@ -41,7 +39,7 @@ extension IETF.RFC.`5321`.Content.Reader {
 
                 case .end:
                     isStuffed = false
-                    if isMark { return bytes[index...] }
+                    if isMark { return bytes.dropFirst(count) }
                     output.append(ASCII.Code.cr.byte)
                     output.append(byte)
                 }

@@ -49,7 +49,7 @@ extension IETF.RFC.`5321`.Reply.Stream {
     }
 
     private mutating func line() throws(IETF.RFC.`5321`.Reply.Error) -> ArraySlice<Byte>? {
-        let window = limit.window(of: buffer[start...])
+        let window = limit.window(of: buffer.dropFirst(start))
         guard let feed = window.firstIndex(of: ASCII.Code.lf.byte) else {
             guard limit.allows(window.count + 1) else { throw .lineTooLong }
             return nil
@@ -91,9 +91,9 @@ extension IETF.RFC.`5321`.Reply.Stream {
         _ digits: ArraySlice<Byte>
     ) throws(IETF.RFC.`5321`.Reply.Error) -> IETF.RFC.`5321`.Reply.Code {
         var value: UInt16 = 0
-        for digit in digits {
+        for digit in digits.lazy {
             guard ASCII.Classification.isDigit(digit.bitPattern) else { throw .invalidCode }
-            value = value * 10 + UInt16(digit.bitPattern - ASCII.Code.`0`.underlying)
+            value = value &* 10 &+ UInt16(digit.bitPattern &- ASCII.Code.`0`.underlying)
         }
         guard let code = IETF.RFC.`5321`.Reply.Code(rawValue: value) else { throw .invalidCode }
         return code

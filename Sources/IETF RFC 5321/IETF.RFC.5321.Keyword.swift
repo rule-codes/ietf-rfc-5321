@@ -24,12 +24,19 @@ extension IETF.RFC.`5321`.Keyword {
     where Bytes.Element == Byte {
         guard let first = bytes.first else { throw Error.empty }
         guard first != ASCII.Code.hyphen.byte else { throw Error.invalidByte(first) }
-        if let byte = bytes.first(where: {
-            !ASCII.Classification.isAlphanumeric($0.bitPattern) && $0 != ASCII.Code.hyphen.byte
-        }) {
+        for byte in bytes { _ = try Self.uppercased(byte) }
+        self.bytes = try bytes.map { (byte: Byte) throws(Error) -> Byte in try Self.uppercased(byte) }
+    }
+
+    private static func uppercased(_ byte: Byte) throws(Error) -> Byte {
+        let code: ASCII.Code
+        do throws(ASCII.Code.Error) {
+            code = try ASCII.Code(byte)
+        } catch {
             throw Error.invalidByte(byte)
         }
-        self.bytes = bytes.map { ASCII.Code(unchecked: $0).uppercased().byte }
+        guard code.isAlphanumeric || code == ASCII.Code.hyphen else { throw Error.invalidByte(byte) }
+        return code.uppercased().byte
     }
 }
 

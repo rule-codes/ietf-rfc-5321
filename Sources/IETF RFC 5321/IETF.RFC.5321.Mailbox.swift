@@ -38,20 +38,20 @@ extension IETF.RFC.`5321`.Mailbox {
 
     init<Bytes: Swift::Collection>(parsing bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        guard let at = bytes.firstUnquotedIndex(of: ASCII.Code.commercialAt.byte) else {
+        guard let (local, domain) = bytes.cut(atUnquoted: ASCII.Code.commercialAt.byte) else {
             throw Error.missingAtSign
         }
 
         let localPart: IETF.RFC.`5321`.EmailAddress.LocalPart
         do throws(IETF.RFC.`5321`.EmailAddress.LocalPart.Error) {
-            localPart = try IETF.RFC.`5321`.EmailAddress.LocalPart(ascii: bytes[..<at])
+            localPart = try IETF.RFC.`5321`.EmailAddress.LocalPart(ascii: local)
         } catch {
             throw Error.invalidLocalPart(error)
         }
 
         let host: IETF.RFC.`5321`.Host
         do throws(IETF.RFC.`5321`.Host.Error) {
-            host = try IETF.RFC.`5321`.Host(parsing: bytes[bytes.index(after: at)...])
+            host = try IETF.RFC.`5321`.Host(parsing: domain)
         } catch {
             throw Error.invalidHost(error)
         }

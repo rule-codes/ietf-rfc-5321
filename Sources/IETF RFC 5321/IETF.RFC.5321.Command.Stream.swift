@@ -30,15 +30,16 @@ extension IETF.RFC.`5321`.Command.Stream {
     }
 
     public mutating func next() throws(IETF.RFC.`5321`.Command.Error) -> [Byte]? {
-        let window = limit.window(of: buffer[start...])
-        var index = window.startIndex
-        while let feed = window[index...].firstIndex(of: ASCII.Code.lf.byte) {
-            if feed > window.startIndex, window[feed - 1] == ASCII.Code.cr.byte {
-                let line = [Byte](window[...feed])
-                start = feed + 1
-                return line
-            }
-            index = feed + 1
+        let window = limit.window(of: buffer.dropFirst(start))
+        var isAfterReturn = false
+        let end = window.firstIndex { byte in
+            if isAfterReturn, byte == ASCII.Code.lf.byte { return true }
+            isAfterReturn = byte == ASCII.Code.cr.byte
+            return false
+        }
+        if let feed = end {
+            start = feed + 1
+            return [Byte](window[...feed])
         }
         guard limit.allows(window.count + 1) else { throw .tooLong(window.count + 1) }
         return nil

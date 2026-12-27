@@ -23,7 +23,6 @@ extension IETF.RFC.`5321`.Host.Literal {
     where Bytes.Element == Byte {
         let all = [Byte](bytes)
         guard
-            all.count >= 2,
             all.first == ASCII.Code.leftSquareBracket.byte,
             all.last == ASCII.Code.rightSquareBracket.byte
         else {
@@ -41,7 +40,7 @@ extension IETF.RFC.`5321`.Host.Literal {
             self = .general(
                 try General(
                     tag: String(decoding: content[..<colon].lazy.map({ $0.bitPattern }), as: UTF8.self),
-                    content: String(decoding: content[(colon + 1)...].lazy.map({ $0.bitPattern }), as: UTF8.self)
+                    content: String(decoding: content[colon...].dropFirst().lazy.map({ $0.bitPattern }), as: UTF8.self)
                 )
             )
         } else {

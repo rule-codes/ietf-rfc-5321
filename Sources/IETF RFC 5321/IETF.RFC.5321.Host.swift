@@ -44,17 +44,19 @@ extension IETF.RFC.`5321`.Host {
         parsing bytes: Bytes
     ) throws(IETF.RFC.`1123`.Domain.Error) -> IETF.RFC.`1123`.Domain
     where Bytes.Element == Byte {
-        let domain: IETF.RFC.`1123`.Domain
-        if bytes.allSatisfy({ ASCII.Validation.isASCII($0.bitPattern) }) {
-            var text = ""
-            text.unicodeScalars.reserveCapacity(bytes.count)
-            for byte in bytes { text.unicodeScalars.append(UnicodeScalar(byte.bitPattern)) }
-            domain = try IETF.RFC.`1123`.Domain(text)
-        } else {
-            domain = try IETF.RFC.`1123`.Domain(ascii: [Byte](bytes))
-        }
+        let isASCII = bytes.allSatisfy { ASCII.Validation.isASCII($0.bitPattern) }
+        let domain =
+            try isASCII
+            ? IETF.RFC.`1123`.Domain(text(of: bytes)) : IETF.RFC.`1123`.Domain(ascii: [Byte](bytes))
         guard !domain.isFullyQualified else { throw .invalidLabel(.empty) }
         return domain
+    }
+
+    private static func text<Bytes: Swift::Collection>(of bytes: Bytes) -> String where Bytes.Element == Byte {
+        var text = ""
+        text.unicodeScalars.reserveCapacity(bytes.count)
+        for byte in bytes { text.unicodeScalars.append(UnicodeScalar(byte.bitPattern)) }
+        return text
     }
 }
 

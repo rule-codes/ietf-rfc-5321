@@ -137,4 +137,24 @@ extension `IETF.RFC.5321.Command Tests` {
             try IETF.RFC.`5321`.Parameter(ascii: "SIZE=".wire)
         }
     }
+
+    @Test
+    func `a quoted argument that ends in a backslash is unterminated`() {
+        #expect(throws: IETF.RFC.`5321`.Command.Error.invalidArgument(.unterminated)) {
+            try IETF.RFC.`5321`.Command(ascii: "VRFY \"a\\\r\n".wire)
+        }
+    }
+
+    @Test
+    func `a host beyond ASCII is refused, with its first byte that is not ASCII`() {
+        #expect {
+            try IETF.RFC.`5321`.Host("caf\u{E9}.com")
+        } throws: { error in
+            guard
+                case .invalidDomain(.invalidLabel(.invalidCharacters("caf\u{E9}", Byte(bitPattern: 0xC3), _)))? =
+                    error as? IETF.RFC.`5321`.Host.Error
+            else { return false }
+            return true
+        }
+    }
 }

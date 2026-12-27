@@ -26,10 +26,9 @@
             var isQuoted = false
             var isEscaped = false
             var depth = 0
-            var end = input.startIndex
-            while end < input.endIndex {
-                let code = input[end].bitPattern
-                if code == 0x0D || code == 0x0A { break }
+            let word = input.prefix { byte in
+                let code = byte.bitPattern
+                if code == 0x0D || code == 0x0A { return false }
                 if isEscaped {
                     isEscaped = false
                 } else if isQuoted {
@@ -38,17 +37,17 @@
                 } else if code == 0x22 {
                     isQuoted = true
                 } else if code == 0x3C || code == 0x5B {
-                    depth += 1
+                    depth &+= 1
                 } else if code == 0x3E || code == 0x5D {
-                    depth -= 1
-                } else if depth <= 0, code == 0x20 || code == 0x09 || code == 0x28 || code == 0x3B {
-                    break
+                    depth &-= 1
+                } else if depth <= 0 {
+                    return code != 0x20 && code != 0x09 && code != 0x28 && code != 0x3B
                 }
-                end += 1
+                return true
             }
-            guard end > input.startIndex, !isQuoted else { return nil }
-            defer { input = input[end...] }
-            return input[..<end]
+            guard !word.isEmpty, !isQuoted else { return nil }
+            input = input.dropFirst(word.count)
+            return word
         }
 
         static func comment(
@@ -57,7 +56,7 @@
             _ = IETF.RFC.`5322`.Whitespace.Folding.read(&input)
             let start = input
             guard try IETF.RFC.`5322`.Comment.read(&input) != nil else { return nil }
-            return start[(start.startIndex + 1)..<(input.startIndex - 1)]
+            return start.dropLast(input.count).dropFirst().dropLast()
         }
     }
 #endif

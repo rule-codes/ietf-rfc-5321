@@ -129,4 +129,20 @@ extension `IETF.RFC.5321.EmailAddress.LocalPart Tests` {
         #expect(mailbox.localPart.description == #""""#)
         #expect(mailbox.description == #"""@a.com"#)
     }
+
+    @Test(arguments: [#""a"b""#, #""a\""#, "\"a\\\u{1}\"", #"""#])
+    func `a quoted string that ends early, late or in a control character is refused`(_ text: String) {
+        #expect(throws: IETF.RFC.`5321`.EmailAddress.LocalPart.Error.invalidQuotedString(text)) {
+            try IETF.RFC.`5321`.EmailAddress.LocalPart(text)
+        }
+    }
+
+    @Test
+    func `a control character is refused, quoted or not`() {
+        for text in ["\"a\u{1}\"", "a\u{1}"] {
+            #expect(throws: IETF.RFC.`5321`.EmailAddress.LocalPart.Error.invalidCharacter(text, byte: Byte(bitPattern: 0x01))) {
+                try IETF.RFC.`5321`.EmailAddress.LocalPart(text)
+            }
+        }
+    }
 }

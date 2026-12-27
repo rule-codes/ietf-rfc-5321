@@ -57,79 +57,36 @@ extension IETF.RFC.`5321`.EmailAddress {
 
     init<Bytes: Swift::Collection>(parsing bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        guard !bytes.isEmpty else { throw Error.missingAtSign }
-
-        if let openAngle = bytes.firstUnquotedIndex(of: ASCII.Code.lessThanSign.byte) {
-            guard
-                let closeAngle = Self.lastIndex(
-                    of: ASCII.Code.greaterThanSign.byte,
-                    in: bytes[bytes.index(after: openAngle)...]
-                )
-            else {
+        if let (name, rest) = bytes.cut(atUnquoted: ASCII.Code.lessThanSign.byte) {
+            guard let (address, trailing) = rest.cut(atLast: ASCII.Code.greaterThanSign.byte) else {
                 throw Error.unterminatedAngleBracket
             }
 
-            guard
-                bytes[bytes.index(after: closeAngle)...].allSatisfy({ byte in
-                    byte == ASCII.Code.space.byte || byte == ASCII.Code.htab.byte
-                })
-            else {
+            guard trailing.allSatisfy({ $0 == ASCII.Code.space.byte || $0 == ASCII.Code.htab.byte }) else {
                 throw Error.trailingText
             }
 
-            let displayName: String?
-            if openAngle > bytes.startIndex {
-                let nameBytes = bytes[bytes.startIndex..<openAngle]
-                var name = String(
-                    String(decoding: nameBytes, as: UTF8.self).trimming(.ascii.whitespaces)
-                )
-
-                if name.hasPrefix("\"") && name.hasSuffix("\"") {
-                    let withoutQuotes = String(name.dropFirst().dropLast())
-                    name = Self.unescapedFromQuotedString(withoutQuotes)
-                }
-
-                displayName = name.isEmpty ? nil : name
-            } else {
-                displayName = nil
+            var displayName = String(String(decoding: name, as: UTF8.self).trimming(.ascii.whitespaces))
+            if displayName.hasPrefix("\"") && displayName.hasSuffix("\"") {
+                displayName = Self.unescapedFromQuotedString(String(displayName.dropFirst().dropLast()))
             }
 
-            let emailBytes = bytes[bytes.index(after: openAngle)..<closeAngle]
-
-            guard let atIndex = Self.lastIndex(of: ASCII.Code.commercialAt.byte, in: emailBytes) else {
-                throw Error.missingAtSign
-            }
-
-            let localPart = try Self.validatedLocalPart(emailBytes[emailBytes.startIndex..<atIndex])
-            let domain = try Self.validatedDomain(emailBytes[emailBytes.index(after: atIndex)...])
-
-            try self.init(displayName: displayName, localPart: localPart, domain: domain)
+            try self.init(displayName: displayName.isEmpty ? nil : displayName, address: address)
         } else {
-
-            guard let atIndex = Self.lastIndex(of: ASCII.Code.commercialAt.byte, in: bytes) else {
-                throw Error.missingAtSign
-            }
-
-            let localPart = try Self.validatedLocalPart(bytes[bytes.startIndex..<atIndex])
-            let domain = try Self.validatedDomain(bytes[bytes.index(after: atIndex)...])
-
-            try self.init(displayName: nil, localPart: localPart, domain: domain)
+            try self.init(displayName: nil, address: bytes)
         }
     }
 
-    private static func lastIndex<Bytes: Swift::Collection>(
-        of target: Byte,
-        in bytes: Bytes
-    ) -> Bytes.Index? where Bytes.Element == Byte {
-        var found: Bytes.Index?
-        var index = bytes.startIndex
-        while index != bytes.endIndex {
-            if bytes[index] == target {
-                found = index
-            }
-            index = bytes.index(after: index)
+    private init<Bytes: Swift::Collection>(displayName: String?, address: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        guard let (localPart, domain) = address.cut(atLast: ASCII.Code.commercialAt.byte) else {
+            throw Error.missingAtSign
         }
-        return found
+        try self.init(
+            displayName: displayName,
+            localPart: try Self.validatedLocalPart(localPart),
+            domain: try Self.validatedDomain(domain)
+        )
     }
 
     private static func validatedLocalPart<Bytes: Swift::Collection>(

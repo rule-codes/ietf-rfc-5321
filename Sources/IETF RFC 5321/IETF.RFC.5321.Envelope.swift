@@ -18,6 +18,12 @@ extension IETF.RFC.`5321` {
             self.parameters = parameters
             self.recipients = recipients
         }
+
+        private init(reversePath: Path.Reverse, parameters: [Parameter], recipients: [Recipient]) {
+            self.reversePath = reversePath
+            self.parameters = parameters
+            self.recipients = recipients
+        }
     }
 }
 
@@ -47,23 +53,15 @@ extension IETF.RFC.`5321`.Envelope {
 
     public var notification: Self? {
         guard case .mailbox(let mailbox) = reversePath else { return nil }
-        do throws(Error) {
-            return try Self(from: .null, to: [Recipient(.mailbox(mailbox))])
-        } catch {
-            return nil
-        }
+        return Self(reversePath: .null, parameters: [], recipients: [Recipient(.mailbox(mailbox))])
     }
 
-    public func divided(by limit: IETF.RFC.`5321`.Limit = .recipients) -> [Self] {
+    public func divided(by limit: IETF.RFC.`5321`.Limit = .recipients) throws(Error) -> [Self] {
         var parts: [Self] = []
         var rest = recipients[...]
         while !rest.isEmpty {
             let part = limit.window(of: rest)
-            do throws(Error) {
-                parts.append(try Self(from: reversePath, parameters: parameters, to: Array(part)))
-            } catch {
-                break
-            }
+            parts.append(try Self(from: reversePath, parameters: parameters, to: Array(part)))
             rest = rest.dropFirst(part.count)
         }
         return parts

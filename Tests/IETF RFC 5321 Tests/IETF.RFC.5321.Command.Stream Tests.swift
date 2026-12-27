@@ -27,4 +27,22 @@ struct `IETF.RFC.5321.Command.Stream Tests` {
             try stream.next()
         }
     }
+
+    @Test
+    func `a line that is read is gone when the rest of the next arrives`() throws {
+        var stream = IETF.RFC.`5321`.Command.Stream()
+        stream.append("DATA\r\nQU".wire)
+        #expect(try stream.next() == "DATA\r\n".wire)
+        #expect(try stream.next() == nil)
+        stream.append("IT\r\n".wire)
+        #expect(try stream.next() == "QUIT\r\n".wire)
+        #expect(stream.isEmpty)
+    }
+
+    @Test
+    func `a line feed on its own does not end a command`() throws {
+        var stream = IETF.RFC.`5321`.Command.Stream()
+        stream.append("\nNO\nOP\r\r\n".wire)
+        #expect(try stream.next() == "\nNO\nOP\r\r\n".wire)
+    }
 }

@@ -1,0 +1,23 @@
+[
+  {
+    "place": "Sources/IETF RFC 5321/IETF.RFC.5321.Command.Stream.swift append precondition",
+    "digest": "a6adfb7ecbcfca0c-0707bb34b4a5f81f",
+    "claim": "safe",
+    "reason": "start is never above buffer.count and never below 0: it begins at 0, append(_:) sets it back to 0, and next() sets it to feed + 1, where feed is an index of a line feed found in the window it cut from buffer, so feed + 1 is at most buffer.count. buffer gets shorter only here, just before start is 0 again. No code outside this package writes either.",
+    "writer": 10117
+  },
+  {
+    "place": "Sources/IETF RFC 5321/IETF.RFC.5321.Reply.Stream.swift append precondition",
+    "digest": "87e59dfeed98ebd4-7c58680054affe6b",
+    "claim": "safe",
+    "reason": "start is never above buffer.count and never below 0: it begins at 0, append(_:) sets it back to 0, and line() sets it to feed + 1, where feed is an index of a line feed found in the window it cut from buffer, so feed + 1 is at most buffer.count. buffer gets shorter only here, just before start is 0 again. No code outside this package writes either.",
+    "writer": 10117
+  },
+  {
+    "place": "Sources/IETF RFC 5321 RFC 5322/IETF.RFC.5321.EmailAddress+IETF.RFC.5322.swift IETF.RFC.`5322`.Mailbox.init unrun",
+    "digest": "011ac8156c75726c",
+    "claim": "unreachable",
+    "reason": "Every local part that EmailAddress.LocalPart.init(ascii:) of this package accepts, IETF.RFC.5322.Mailbox.LocalPart accepts too: a dot-atom of atext without an empty atom (Byte.isAtext), or a quoted string of printable ASCII in which each quote and backslash is escaped. No other code makes a local part except canonical, which writes one of these two forms. The initializer of RFC 5322 throws by its signature, so the compiler asks for the catch.",
+    "writer": 10117
+  }
+]

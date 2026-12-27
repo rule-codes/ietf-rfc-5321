@@ -64,4 +64,17 @@ struct `IETF.RFC.5321.Session Tests` {
         #expect(session.recipients.isEmpty)
         #expect(session.isClosed == (line == "QUIT"))
     }
+
+    @Test
+    func `the end of data without data is out of order, and a question changes nothing`() throws {
+        var session = IETF.RFC.`5321`.Session()
+        #expect(throws: IETF.RFC.`5321`.Session.Error.badSequence) { try session.endData() }
+
+        try session.accept(.ehlo(try .init("bar.com")))
+        try session.accept(.mail(from: .null))
+        let before = session
+        try session.accept(.noop(nil))
+        try session.accept(.vrfy(try .init("Smith")))
+        #expect(session == before)
+    }
 }

@@ -1,3 +1,4 @@
+import Byte
 import IETF_RFC_1123
 import IETF_RFC_5321
 import Testing
@@ -200,5 +201,48 @@ extension `IETF.RFC.5321.EmailAddress Tests` {
         let email = try IETF.RFC.`5321`.EmailAddress(ascii: "John Doe <john@example.com>".wire)
 
         #expect(email.description == "John Doe <john@example.com>")
+    }
+
+    @Test
+    func `an address without a name before its angle brackets has no display name`() throws {
+        let email = try IETF.RFC.`5321`.EmailAddress("<john@example.com>")
+
+        #expect(email.displayName == nil)
+        #expect(email.description == "john@example.com")
+    }
+
+    @Test
+    func `a quote and a backslash in a display name are escaped when written and read back`() throws {
+        let email = try IETF.RFC.`5321`.EmailAddress(
+            displayName: #"a "b" \c"#,
+            localPart: .init("john"),
+            domain: .init("example.com")
+        )
+
+        #expect(email.description == #""a \"b\" \\c" <john@example.com>"#)
+        #expect(try IETF.RFC.`5321`.EmailAddress(email.description) == email)
+    }
+
+    @Test(arguments: ["", "<>", "John <example.com>"])
+    func `an address without an at sign is refused, also inside angle brackets`(_ text: String) {
+        #expect(throws: IETF.RFC.`5321`.EmailAddress.Error.missingAtSign) { try IETF.RFC.`5321`.EmailAddress(text) }
+    }
+
+    @Test
+    func `the last at sign and the last close angle divide an address`() {
+        #expect(throws: IETF.RFC.`5321`.EmailAddress.Error.invalidLocalPart(.invalidCharacter("a@b", byte: Byte(bitPattern: 0x40)))) {
+            try IETF.RFC.`5321`.EmailAddress("a@b@example.com")
+        }
+        #expect(throws: IETF.RFC.`5321`.EmailAddress.Error.self) {
+            try IETF.RFC.`5321`.EmailAddress("John <john@example.com> <jane@example.com>")
+        }
+    }
+
+    @Test
+    func `an error of the local part is named in the text of the error`() {
+        #expect(
+            IETF.RFC.`5321`.EmailAddress.Error.invalidLocalPart(.empty).description
+                == "Invalid local-part: Local-part cannot be empty"
+        )
     }
 }

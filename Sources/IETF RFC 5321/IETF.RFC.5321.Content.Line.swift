@@ -15,7 +15,7 @@ extension IETF.RFC.`5321`.Content {
 
 extension IETF.RFC.`5321`.Content.Line {
 
-    @usableFromInline static let maximum = IETF.RFC.`5321`.Limit.textLine.rawValue - "\r\n".utf8.count
+    @usableFromInline static let maximum = IETF.RFC.`5321`.Limit.textLine.rawValue &- "\r\n".utf8.count
 
     @inlinable var isAtStart: Bool {
         length == 0 && !hasReturn

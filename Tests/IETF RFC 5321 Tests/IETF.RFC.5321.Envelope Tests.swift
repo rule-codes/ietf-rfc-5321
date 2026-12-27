@@ -64,10 +64,18 @@ struct `IETF.RFC.5321.Envelope Tests` {
     @Test
     func `more than a hundred recipients are divided in order`() throws {
         let envelope = try envelope("<Smith@bar.com>", (0..<201).map { "<r\($0)@foo.com>" })
-        let parts = envelope.divided()
+        let parts = try envelope.divided()
 
         #expect(parts.map(\.recipients.count) == [100, 100, 1])
         #expect(parts.flatMap(\.recipients) == envelope.recipients)
         #expect(parts.allSatisfy { $0.reversePath == envelope.reversePath })
+    }
+
+    @Test(arguments: [0, -1])
+    func `a limit that lets no recipient through is refused, and no recipient is lost`(_ limit: Int) throws {
+        let envelope = try envelope("<Smith@bar.com>", ["<Jones@foo.com>"])
+
+        #expect(throws: IETF.RFC.`5321`.Envelope.Error.noRecipients) { try envelope.divided(by: .init(rawValue: limit)) }
+        #expect(try envelope.divided(by: .init(rawValue: 1)) == [envelope])
     }
 }

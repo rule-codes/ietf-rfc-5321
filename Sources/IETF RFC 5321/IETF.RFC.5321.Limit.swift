@@ -23,7 +23,7 @@ extension IETF.RFC.`5321`.Limit {
     }
 
     func window<Bytes: Swift::Collection>(of bytes: Bytes) -> Bytes.SubSequence {
-        bytes.prefix(rawValue)
+        bytes.prefix(max(0, rawValue))
     }
 }
 

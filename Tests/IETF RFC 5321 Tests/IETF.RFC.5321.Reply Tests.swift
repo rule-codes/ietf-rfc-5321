@@ -222,4 +222,18 @@ extension `IETF.RFC.5321.Reply Tests` {
         #expect(email.displayName == name)
         #expect(email.address == address)
     }
+
+    @Test
+    func `a code is read up to the largest of three digits`() throws {
+        for number in 0...999 {
+            let digits = String(repeating: "0", count: 3 - String(number).count) + String(number)
+            var stream = IETF.RFC.`5321`.Reply.Stream()
+            stream.append("\(digits)\r\n".wire)
+            if let code = IETF.RFC.`5321`.Reply.Code(rawValue: UInt16(number)) {
+                #expect(try stream.next()?.code == code)
+            } else {
+                #expect(throws: IETF.RFC.`5321`.Reply.Error.invalidCode) { try stream.next() }
+            }
+        }
+    }
 }

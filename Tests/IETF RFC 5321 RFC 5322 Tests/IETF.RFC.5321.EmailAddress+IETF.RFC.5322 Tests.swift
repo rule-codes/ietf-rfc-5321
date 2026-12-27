@@ -21,5 +21,13 @@
             let mailbox = try IETF.RFC.`5322`.Mailbox("jane@my_host.example")
             #expect(throws: IETF.RFC.`5321`.EmailAddress.Error.self) { try IETF.RFC.`5321`.EmailAddress(mailbox) }
         }
+
+        @Test
+        func `a mailbox with a local part above 64 octets has no RFC 5321 address`() throws {
+            let mailbox = try IETF.RFC.`5322`.Mailbox("\(String(repeating: "a", count: 65))@example.com")
+            #expect(throws: IETF.RFC.`5321`.EmailAddress.Error.invalidLocalPart(.tooLong(65))) {
+                try IETF.RFC.`5321`.EmailAddress(mailbox)
+            }
+        }
     }
 #endif

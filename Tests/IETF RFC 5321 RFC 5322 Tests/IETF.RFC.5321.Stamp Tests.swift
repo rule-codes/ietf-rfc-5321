@@ -128,5 +128,75 @@
         func `a line that does not fit the form gives an error`(line: String) {
             #expect(throws: IETF.RFC.`5321`.Stamp.Error.self) { try read(line) }
         }
+
+        @Test(arguments: [
+            ("via TCP via TCP", IETF.RFC.`5321`.Stamp.Error.repeatedClause("via")),
+            ("id a id b", .repeatedClause("id")),
+            ("for a@b.com for a@b.com", .repeatedClause("for")),
+            ("via \"open", .missingValue("via")),
+            ("\"open", .unexpectedByte(Byte(bitPattern: 0x22))),
+            ("note \"a\"b", .unterminated),
+            ("for a", .invalidMailbox(.missingAtSign)),
+            ("for <a>", .invalidPath(.invalidMailbox(.missingAtSign))),
+        ])
+        func `a clause that is repeated or does not fit names what is wrong`(
+            clause: String,
+            error: IETF.RFC.`5321`.Stamp.Error
+        ) {
+            #expect(throws: error) { try read("Received: from a.com by b.com \(clause); 21 May 1998 05:33:29 -0700") }
+        }
+
+        @Test
+        func `a host, a token, an identifier and a word that do not fit are refused`() {
+            let date = "21 May 1998 05:33:29 -0700"
+            for line in ["from -a by b.com", "from a.com by b.com with a@b", "from a.com by b.com note \"\u{0}\""] {
+                #expect(throws: IETF.RFC.`5321`.Stamp.Error.self) { try read("Received: \(line); \(date)") }
+            }
+            #expect {
+                try read("Received: from a.com by b.com id <a>; \(date)")
+            } throws: { error in
+                if case .invalidID = error as? IETF.RFC.`5321`.Stamp.Error { true } else { false }
+            }
+        }
+
+        @Test
+        func `a comment between a clause and its value is passed over`() throws {
+            let stamp = try read("Received: from a.com by b.com via (by wire) TCP; 21 May 1998 05:33:29 -0700")
+
+            #expect(stamp.via == .tcp)
+        }
+
+        @Test(arguments: ["(a b c)", "([192.0.2.1] [192.0.2.1])", "(- [192.0.2.1])", "(a.com b.com)", "()"])
+        func `a comment that is no TCP information gives no connection`(comment: String) throws {
+            let stamp = try read("Received: from a.com \(comment) by b.com; 21 May 1998 05:33:29 -0700")
+
+            #expect(stamp.from.connection == nil)
+        }
+
+        @Test
+        func `an address alone, an atom and a mailbox are written as they are read`() throws {
+            let line =
+                "Received: from [192.0.2.7] ([192.0.2.7])\r\n\tby b.com\r\n\tid AA1\r\n\tfor a@b.com;\r\n\t"
+                + "Thu, 21 May 1998 05:33:29 -0700\r\n"
+
+            #expect(text(try [Byte](try read(line))) == line)
+        }
+
+        @Test
+        func `a line of a stamp fits the limit to the octet or is refused`() throws {
+            let stamp = try read("Received: from bar.com by b.com; Thu, 21 May 1998 05:33:29 -0700")
+
+            #expect(try !([Byte](stamp, limit: .init(rawValue: 34)).isEmpty))
+            #expect(throws: IETF.RFC.`5321`.Stamp.Error.tooLong(34)) {
+                try [Byte](stamp, limit: .init(rawValue: 33))
+            }
+        }
+
+        @Test
+        func `a year has four digits`() {
+            #expect(throws: IETF.RFC.`5321`.Stamp.Error.invalidYear(10000)) {
+                try read("Received: from a.com by b.com; 21 May 10000 05:33:29 -0700")
+            }
+        }
     }
 #endif

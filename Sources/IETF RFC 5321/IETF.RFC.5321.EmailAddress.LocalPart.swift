@@ -23,42 +23,35 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
     }
 
     public init(ascii bytes: [Byte]) throws(Error) {
-        for byte in bytes {
-            do throws(ASCII.Code.Error) {
-                _ = try ASCII.Code(byte)
-            } catch {
-                throw Error.nonASCII
-            }
-        }
-        let codes = bytes.lazy.map { ASCII.Code(unchecked: $0) }
+        guard bytes.allSatisfy({ ASCII.Validation.isASCII($0.bitPattern) }) else { throw Error.nonASCII }
 
-        guard let first = codes.first, let last = codes.last else { throw Error.empty }
-        guard codes.count <= Limits.maxLength else {
-            throw Error.tooLong(codes.count)
+        guard let first = bytes.first, let last = bytes.last else { throw Error.empty }
+        guard bytes.count <= Limits.maxLength else {
+            throw Error.tooLong(bytes.count)
         }
 
         var rawValue: String { String(decoding: bytes, as: UTF8.self) }
 
-        if first == ASCII.Code.quotationMark {
-            guard last == ASCII.Code.quotationMark, codes.count >= 2 else {
+        if first == ASCII.Code.quotationMark.byte {
+            guard last == ASCII.Code.quotationMark.byte, bytes.count >= 2 else {
                 throw Error.invalidQuotedString(rawValue)
             }
 
             var escaped = false
-            for code in codes.dropFirst().dropLast() {
+            for byte in bytes.lazy.dropFirst().dropLast() {
                 if escaped {
                     escaped = false
 
-                    guard code.isPrintable else {
+                    guard ASCII.Classification.isPrintable(byte.bitPattern) else {
                         throw Error.invalidQuotedString(rawValue)
                     }
-                } else if code == ASCII.Code.reverseSolidus {
+                } else if byte == ASCII.Code.reverseSolidus.byte {
                     escaped = true
-                } else if code == ASCII.Code.quotationMark {
+                } else if byte == ASCII.Code.quotationMark.byte {
                     throw Error.invalidQuotedString(rawValue)
                 } else {
-                    guard code.isPrintable else {
-                        throw Error.invalidCharacter(rawValue, byte: code.byte)
+                    guard ASCII.Classification.isPrintable(byte.bitPattern) else {
+                        throw Error.invalidCharacter(rawValue, byte: byte)
                     }
                 }
             }
@@ -73,11 +66,11 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
 
             var lastWasDot = false
 
-            for (offset, code) in codes.enumerated() {
-                let isDot = code == ASCII.Code.period
+            for (offset, byte) in bytes.enumerated() {
+                let isDot = byte == ASCII.Code.period.byte
 
-                guard code.byte.isAtext || isDot else {
-                    throw Error.invalidCharacter(rawValue, byte: code.byte)
+                guard byte.isAtext || isDot else {
+                    throw Error.invalidCharacter(rawValue, byte: byte)
                 }
 
                 if isDot {
@@ -109,7 +102,7 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
         var content: [Byte] = []
         content.reserveCapacity(bytes.count - 2)
         var escaped = false
-        for byte in bytes.dropFirst().dropLast() {
+        for byte in bytes.lazy.dropFirst().dropLast() {
             if !escaped, byte == ASCII.Code.reverseSolidus.byte {
                 escaped = true
             } else {

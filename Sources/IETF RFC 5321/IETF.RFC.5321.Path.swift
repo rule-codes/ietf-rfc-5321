@@ -9,18 +9,20 @@ extension IETF.RFC.`5321` {
 
 extension IETF.RFC.`5321`.Path {
 
-    static func end(of bytes: ArraySlice<Byte>) throws(Error) -> Int {
+    static func split(
+        _ bytes: ArraySlice<Byte>
+    ) throws(Error) -> (path: ArraySlice<Byte>, tail: ArraySlice<Byte>) {
         guard
             bytes.first == ASCII.Code.lessThanSign.byte,
-            let close = bytes.firstUnquotedIndex(of: ASCII.Code.greaterThanSign.byte)
+            let (_, tail) = bytes.cut(atUnquoted: ASCII.Code.greaterThanSign.byte)
         else {
             throw Error.missingBrackets
         }
-        return close + 1
+        return (bytes.dropLast(tail.count), tail)
     }
 
     static func content(of bytes: ArraySlice<Byte>) throws(Error) -> ArraySlice<Byte> {
-        guard try end(of: bytes) == bytes.endIndex else { throw Error.trailingText }
+        guard try split(bytes).tail.isEmpty else { throw Error.trailingText }
         guard IETF.RFC.`5321`.Limit.path.allows(bytes.count) else {
             throw Error.tooLong(bytes.count)
         }
@@ -38,7 +40,7 @@ extension IETF.RFC.`5321`.Path {
                 throw Error.invalidRoute
             }
         }
-        return content[(colon + 1)...]
+        return content[colon...].dropFirst()
     }
 
     static func mailbox(in content: ArraySlice<Byte>) throws(Error) -> IETF.RFC.`5321`.Mailbox {

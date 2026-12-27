@@ -33,15 +33,15 @@ extension IETF.RFC.`5321`.Parameter {
 
     init<Bytes: Swift::Collection>(parsing bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        let equals = bytes.firstIndex(of: ASCII.Code.equalsSign.byte)
+        let name = bytes.prefix { $0 != ASCII.Code.equalsSign.byte }
         let keyword: IETF.RFC.`5321`.Keyword
         do throws(IETF.RFC.`5321`.Keyword.Error) {
-            keyword = try IETF.RFC.`5321`.Keyword(parsing: bytes[..<(equals ?? bytes.endIndex)])
+            keyword = try IETF.RFC.`5321`.Keyword(parsing: name)
         } catch {
             throw Error.invalidKeyword(error)
         }
-        let value = equals.map { String(decoding: bytes[bytes.index(after: $0)...], as: UTF8.self) }
-        try self.init(keyword, value: value)
+        let tail = bytes.dropFirst(name.count)
+        try self.init(keyword, value: tail.isEmpty ? nil : String(decoding: tail.dropFirst(), as: UTF8.self))
     }
 }
 

@@ -67,4 +67,10 @@ struct `IETF.RFC.5321.Extension Tests` {
         #expect(try !IETF.RFC.`5321`.Keyword("FOOX").isPrivate)
         #expect(!IETF.RFC.`5321`.Keyword.expn.isPrivate)
     }
+
+    @Test
+    func `an empty line of an answer and a word beyond ASCII are no extension`() {
+        #expect(throws: IETF.RFC.`5321`.Keyword.Error.empty) { try IETF.RFC.`5321`.Extension(.empty) }
+        #expect(throws: IETF.RFC.`5321`.Keyword.Error.invalidByte(Byte(bitPattern: 0xC3))) { try IETF.RFC.`5321`.Keyword("SIZ\u{C9}") }
+    }
 }

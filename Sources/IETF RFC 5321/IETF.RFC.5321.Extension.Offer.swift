@@ -27,7 +27,7 @@ extension IETF.RFC.`5321`.Extension.Offer {
         var extensions: [IETF.RFC.`5321`.Extension] = []
         extensions.reserveCapacity(reply.lines.count)
         var unrecognized: [IETF.RFC.`5321`.Reply.Text] = []
-        for line in reply.lines.dropFirst() {
+        for line in reply.lines.lazy.dropFirst() {
             do throws(IETF.RFC.`5321`.Keyword.Error) {
                 extensions.append(try IETF.RFC.`5321`.Extension(line))
             } catch {

@@ -9,8 +9,7 @@ extension IETF.RFC.`5321`.Reply {
             let bytes = line.bytes[...]
             guard let open = bytes.firstIndex(of: ASCII.Code.lessThanSign.byte) else { continue }
             do throws(IETF.RFC.`5321`.Path.Error) {
-                let end = try IETF.RFC.`5321`.Path.end(of: bytes[open...])
-                return try IETF.RFC.`5321`.Path.Forward(ascii: bytes[open..<end])
+                return try IETF.RFC.`5321`.Path.Forward(ascii: try IETF.RFC.`5321`.Path.split(bytes[open...]).path)
             } catch {
                 continue
             }
@@ -27,6 +26,9 @@ extension IETF.RFC.`5321`.Reply {
     }
 
     private static func redirection(_ code: Code, _ path: IETF.RFC.`5321`.Path.Forward) -> Self {
-        Self(code, Text(known: code.text.map { "\($0) \(path)" } ?? "\(path)"))
+        var line = ""
+        if let text = code.text { line += "\(text) " }
+        line += "\(path)"
+        return Self(code, Text(known: line))
     }
 }

@@ -28,13 +28,13 @@ extension IETF.RFC.`5321`.Reply.Greeting {
 
     public init?(_ line: IETF.RFC.`5321`.Reply.Text) {
         let bytes = line.bytes
-        let space = bytes.firstIndex(of: ASCII.Code.space.byte) ?? bytes.endIndex
+        let name = bytes.prefix { $0 != ASCII.Code.space.byte }
         do throws(IETF.RFC.`5321`.Host.Error) {
-            self.host = try IETF.RFC.`5321`.Host(ascii: bytes[..<space])
+            self.host = try IETF.RFC.`5321`.Host(ascii: name)
         } catch {
             return nil
         }
-        self.text = IETF.RFC.`5321`.Reply.Text(bytes: [Byte](bytes[space...].dropFirst()))
+        self.text = IETF.RFC.`5321`.Reply.Text(bytes: [Byte](bytes.dropFirst(name.count).dropFirst()))
         self.line = line
     }
 

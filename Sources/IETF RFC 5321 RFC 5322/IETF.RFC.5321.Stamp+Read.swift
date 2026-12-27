@@ -41,7 +41,7 @@
                     recipient = try Self.recipient(value)
 
                 default:
-                    clauses.append(try Clause(try Self.atom(name.utf8.map(Byte.init(bitPattern:))[...]), value: try Self.word(value)))
+                    clauses.append(try Clause(try Self.atom(ArraySlice(name.utf8.map(Byte.init(bitPattern:)))), value: try Self.word(value)))
                 }
             }
 
@@ -111,11 +111,11 @@
 
         private static func connection(_ content: ArraySlice<Byte>) -> TCPInfo? {
             let words = content.split { [0x20, 0x09, 0x0D, 0x0A].contains($0.bitPattern) }
-            guard (1...2).contains(words.count), let last = words.last else { return nil }
+            guard (1...2).contains(words.count), let first = words.first, let last = words.last else { return nil }
             do throws(Error) {
                 guard case .literal(let address) = try host(last) else { return nil }
                 guard words.count == 2 else { return TCPInfo(address: address) }
-                guard case .domain(let domain) = try host(words[words.startIndex]) else { return nil }
+                guard case .domain(let domain) = try host(first) else { return nil }
                 return TCPInfo(domain: domain, address: address)
             } catch {
                 return nil
