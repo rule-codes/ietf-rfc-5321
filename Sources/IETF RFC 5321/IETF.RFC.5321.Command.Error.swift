@@ -1,3 +1,4 @@
+import ASCII
 public import Byte
 
 extension IETF.RFC.`5321`.Command {
@@ -30,7 +31,9 @@ extension IETF.RFC.`5321`.Command.Error {
 
     public var code: IETF.RFC.`5321`.Reply.Code {
         switch self {
-        case .tooLong, .unterminated, .invalidByte, .unrecognized: .unrecognizedCommand
+        case .tooLong, .unterminated, .unrecognized: .unrecognizedCommand
+
+        case .invalidByte(let byte): ASCII.Validation.isASCII(byte.bitPattern) ? .invalidParameters : .unrecognizedCommand
 
         case .missingArgument, .unexpectedArgument, .invalidHost, .invalidPath, .invalidParameter, .invalidArgument:
             .invalidParameters

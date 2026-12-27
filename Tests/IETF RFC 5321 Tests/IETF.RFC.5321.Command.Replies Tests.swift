@@ -39,7 +39,8 @@ struct `IETF.RFC.5321.Command.Replies Tests` {
     @Test(arguments: [
         ("NOPE\r\n", 500),
         ("NOOP\n", 500),
-        ("NOOP \u{1}\r\n", 500),
+        ("NOOP \u{1}\r\n", 501),
+        ("NOOP \u{E9}\r\n", 500),
         ("DATA now\r\n", 501),
         ("EHLO\r\n", 501),
         ("EHLO a_b\r\n", 501),
@@ -60,5 +61,15 @@ struct `IETF.RFC.5321.Command.Replies Tests` {
     @Test
     func `a line too long is answered with 500`() {
         #expect(IETF.RFC.`5321`.Command.Error.tooLong(600).code == .unrecognizedCommand)
+    }
+
+    @Test
+    func `a path too long is answered with 501`() {
+        let line = "RCPT TO:<\(String(repeating: "a", count: 250))@b.com>\r\n".wire
+
+        #expect(throws: IETF.RFC.`5321`.Command.Error.invalidPath(.tooLong(258))) {
+            try IETF.RFC.`5321`.Command(ascii: line)
+        }
+        #expect(IETF.RFC.`5321`.Command.Error.invalidPath(.tooLong(258)).code == .invalidParameters)
     }
 }

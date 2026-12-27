@@ -174,3 +174,18 @@ extension `IETF.RFC.5321.Path Tests` {
         }
     }
 }
+
+extension `IETF.RFC.5321.Path Tests` {
+
+    @Test(arguments: ["<postmaster@foo.com>", "<POSTMASTER@foo.com>", "<\"PostMaster\"@foo.com>"])
+    func `the administrator of a domain is one mailbox in any case, and is written as it was read`(path: String) throws {
+        let read = try IETF.RFC.`5321`.Path.Forward(ascii: path.wire)
+        let named = try IETF.RFC.`5321`.Path.Forward(ascii: "<Postmaster@foo.com>".wire)
+
+        #expect(read == named)
+        #expect(Set([read, named]).count == 1)
+        #expect(read.description == path)
+        #expect(try read != IETF.RFC.`5321`.Path.Forward(ascii: "<Postmaster@bar.com>".wire))
+        #expect(try read != IETF.RFC.`5321`.Path.Forward(ascii: "<Postmasters@foo.com>".wire))
+    }
+}

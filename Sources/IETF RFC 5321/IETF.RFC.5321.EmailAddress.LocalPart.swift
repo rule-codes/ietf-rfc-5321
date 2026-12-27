@@ -113,6 +113,13 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
         return content
     }
 
+    private var identity: [Byte] {
+        let content = content
+        let name = IETF.RFC.`5321`.Path.Forward.name
+        guard content.count == name.utf8.count, content.hasPrefix(caseInsensitive: name) else { return content }
+        return name.utf8.map(Byte.init(bitPattern:))
+    }
+
     public var canonical: Self {
         let content = content
         let atoms = content.split(separator: ASCII.Code.period.byte, omittingEmptySubsequences: false)
@@ -134,11 +141,11 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
 extension IETF.RFC.`5321`.EmailAddress.LocalPart: Hashable {
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.content == rhs.content
+        lhs.identity == rhs.identity
     }
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(content)
+        hasher.combine(identity)
     }
 }
 

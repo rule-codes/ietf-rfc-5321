@@ -70,8 +70,9 @@ extension IETF.RFC.`5321`.Reply.Stream {
         let isLast = tail.first != ASCII.Code.hyphen.byte
         guard !isLast || tail.isEmpty || tail.first == ASCII.Code.space.byte else { throw .invalidSeparator }
 
+        let isAllowed = code == .completed && lines.isEmpty ? IETF.RFC.`5321`.Reply.Text.isGreet : IETF.RFC.`5321`.Reply.Text.isText
         do throws(IETF.RFC.`5321`.Reply.Text.Error) {
-            lines.append(try IETF.RFC.`5321`.Reply.Text(ascii: tail.dropFirst(), limit: limit))
+            lines.append(try IETF.RFC.`5321`.Reply.Text(ascii: tail.dropFirst(), limit: limit, allowing: isAllowed))
         } catch {
             throw .invalidText(error)
         }

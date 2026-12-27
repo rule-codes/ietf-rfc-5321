@@ -44,3 +44,37 @@ struct `IETF.RFC.5321.Reply.Greeting Tests` {
         }
     }
 }
+
+extension `IETF.RFC.5321.Reply.Greeting Tests` {
+
+    @Test
+    func `a greeting of more than one line has its host on the first and may end in a bare code`() throws {
+        var stream = IETF.RFC.`5321`.Reply.Stream()
+        stream.append("220-[IPv6:2001:db8::1] ready\r\n220-\r\n220-No spam\r\n220\r\n".wire)
+        let reply = try #require(try stream.next())
+        let greeting = try #require(IETF.RFC.`5321`.Reply.Greeting(reply))
+
+        #expect(greeting.host.description == "[IPv6:2001:db8::1]")
+        #expect(greeting.text.description == "ready")
+        #expect(reply.lines.map(\.description) == ["[IPv6:2001:db8::1] ready", "", "No spam", ""])
+    }
+
+    @Test
+    func `the greeting in an EHLO answer holds any ASCII character but CR and LF, and other text does not`() throws {
+        let greet = (UInt8(0)..<128).filter { $0 != 10 && $0 != 13 }.map(Byte.init(bitPattern:))
+        var stream = IETF.RFC.`5321`.Reply.Stream()
+        stream.append("250-foo.com ".wire + greet + "\r\n250 HELP\r\n".wire)
+        let reply = try #require(try stream.next())
+        let offer = try #require(IETF.RFC.`5321`.Extension.Offer(reply))
+
+        #expect(offer.greeting?.host.description == "foo.com")
+        #expect(offer.greeting?.text.description.wire == greet)
+        #expect(offer.extensions.map(\.keyword) == [.help])
+
+        for line in ["250-foo.com\r\n250 \u{1}\r\n", "220 foo.com \u{1}\r\n", "250 foo.com \u{E9}\r\n"] {
+            var stream = IETF.RFC.`5321`.Reply.Stream()
+            stream.append(line.wire)
+            #expect(throws: IETF.RFC.`5321`.Reply.Error.self) { try stream.next() }
+        }
+    }
+}

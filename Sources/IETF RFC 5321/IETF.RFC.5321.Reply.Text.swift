@@ -23,17 +23,28 @@ extension IETF.RFC.`5321`.Reply.Text {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        try self.init(ascii: bytes, limit: .replyLine)
+        try self.init(ascii: bytes, limit: .replyLine, allowing: Self.isText)
     }
 
-    init<Bytes: Swift::Collection>(ascii bytes: Bytes, limit: IETF.RFC.`5321`.Limit) throws(Error)
-    where Bytes.Element == Byte {
+    init<Bytes: Swift::Collection>(
+        ascii bytes: Bytes,
+        limit: IETF.RFC.`5321`.Limit,
+        allowing isAllowed: (Byte) -> Bool
+    ) throws(Error) where Bytes.Element == Byte {
         let text = [Byte](bytes)
-        if let byte = text.first(where: { !ASCII.Classification.isPrintable($0.bitPattern) && $0 != ASCII.Code.htab.byte }) {
+        if let byte = text.first(where: { !isAllowed($0) }) {
             throw Error.invalidByte(byte)
         }
         guard limit.allows(text.count + "250 \r\n".utf8.count) else { throw Error.tooLong(text.count) }
         self.bytes = text
+    }
+
+    static func isText(_ byte: Byte) -> Bool {
+        ASCII.Classification.isPrintable(byte.bitPattern) || byte == ASCII.Code.htab.byte
+    }
+
+    static func isGreet(_ byte: Byte) -> Bool {
+        ASCII.Validation.isASCII(byte.bitPattern) && byte != ASCII.Code.cr.byte && byte != ASCII.Code.lf.byte
     }
 }
 
