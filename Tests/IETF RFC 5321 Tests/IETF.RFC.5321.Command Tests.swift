@@ -124,3 +124,17 @@ extension `IETF.RFC.5321.Command Tests` {
         #expect(try String(wire: [Byte](command)) == "\(verb) \"smith@a.com\"\r\n")
     }
 }
+
+extension `IETF.RFC.5321.Command Tests` {
+
+    @Test
+    func `a parameter reads its keyword and value from ASCII bytes`() throws {
+        let sized = try IETF.RFC.`5321`.Parameter(ascii: "SIZE=1000".wire)
+
+        #expect(try sized == IETF.RFC.`5321`.Parameter(.init("SIZE"), value: "1000"))
+        #expect(try IETF.RFC.`5321`.Parameter(ascii: "SMTPUTF8".wire).value == nil)
+        #expect(throws: IETF.RFC.`5321`.Parameter.Error.emptyValue) {
+            try IETF.RFC.`5321`.Parameter(ascii: "SIZE=".wire)
+        }
+    }
+}

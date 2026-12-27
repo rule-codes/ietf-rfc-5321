@@ -83,3 +83,17 @@ struct `IETF.RFC.5321 Tests` {
         #expect(output == sent)
     }
 }
+
+extension `IETF.RFC.5321 Tests` {
+
+    @Test
+    func `general address literals that differ in the case of the tag are one in a set`() throws {
+        let literals: Set<IETF.RFC.`5321`.Host.Literal.General> = [
+            try .init(tag: "X-Tag", content: "a"),
+            try .init(tag: "x-tag", content: "a"),
+            try .init(tag: "x-tag", content: "b"),
+        ]
+
+        #expect(literals.count == 2)
+    }
+}

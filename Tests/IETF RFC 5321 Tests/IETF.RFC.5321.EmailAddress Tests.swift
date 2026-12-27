@@ -192,3 +192,13 @@ extension `IETF.RFC.5321.EmailAddress Tests` {
         #expect(try IETF.RFC.`5321`.EmailAddress(#""J <D>" <"a<b"@x.com>"#).displayName == "J <D>")
     }
 }
+
+extension `IETF.RFC.5321.EmailAddress Tests` {
+
+    @Test
+    func `an email address reads ASCII bytes as it reads text`() throws {
+        let email = try IETF.RFC.`5321`.EmailAddress(ascii: "John Doe <john@example.com>".wire)
+
+        #expect(email.description == "John Doe <john@example.com>")
+    }
+}

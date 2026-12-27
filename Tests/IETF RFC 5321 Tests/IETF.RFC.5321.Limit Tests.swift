@@ -1,4 +1,5 @@
 import Byte
+import Cardinal
 import IETF_RFC_5321
 import Testing
 
@@ -21,6 +22,13 @@ struct `IETF.RFC.5321.Limit Tests` {
     func `a message loops above 100 Received fields`() {
         #expect(IETF.RFC.`5321`.Limit.received.allows(100))
         #expect(!IETF.RFC.`5321`.Limit.received.allows(101))
+    }
+
+    @Test
+    func `a limit allows a byte count up to its value, and none above a negative value`() {
+        #expect(IETF.RFC.`5321`.Limit.path.allows(Cardinal(UInt(256))))
+        #expect(!IETF.RFC.`5321`.Limit.path.allows(Cardinal(UInt(257))))
+        #expect(!IETF.RFC.`5321`.Limit(rawValue: -1).allows(Cardinal(UInt(1))))
     }
 
     @Test

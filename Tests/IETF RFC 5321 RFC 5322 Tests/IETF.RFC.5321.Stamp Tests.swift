@@ -92,6 +92,23 @@
         }
 
         @Test
+        func `link and protocol names that differ in case are one in a set`() throws {
+            let links: Set<IETF.RFC.`5321`.Stamp.Link> = [
+                .init(try .init("tor")),
+                .init(try .init("TOR")),
+                .tcp,
+            ]
+            let protocols: Set<IETF.RFC.`5321`.Stamp.`Protocol`> = [
+                .init(try .init("lmtp")),
+                .init(try .init("LMTP")),
+                .smtp,
+            ]
+
+            #expect(links.count == 2)
+            #expect(protocols.count == 2)
+        }
+
+        @Test
         func `for holds exactly one path`() {
             #expect(throws: IETF.RFC.`5321`.Stamp.Error.self) {
                 try read("Received: from a.com by b.com for <x@b.com> <y@b.com>; Thu, 21 May 1998 05:33:29 -0700")
