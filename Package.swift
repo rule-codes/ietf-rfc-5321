@@ -41,6 +41,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
         .package(url: "https://github.com/rule-codes/incits-4", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
     ],
     targets: [
         .target(
@@ -99,6 +100,7 @@ let package = Package(
                 .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Random", package: "random"),
             ]
         ),
     ],

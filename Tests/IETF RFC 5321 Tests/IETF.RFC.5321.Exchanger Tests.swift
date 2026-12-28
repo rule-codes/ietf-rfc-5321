@@ -1,21 +1,10 @@
 import IETF_RFC_1035
 import IETF_RFC_5321
+import Random
 import Testing
 
 @Suite
 struct `IETF.RFC.5321.Exchanger Tests` {
-
-    private struct Generator: RandomNumberGenerator {
-        var state: UInt64
-
-        mutating func next() -> UInt64 {
-            state &+= 0x9E37_79B9_7F4A_7C15
-            var z = state
-            z = (z ^ (z &>> 30)) &* 0xBF58_476D_1CE4_E5B9
-            z = (z ^ (z &>> 27)) &* 0x94D0_49BB_1331_11EB
-            return z ^ (z &>> 31)
-        }
-    }
 
     private func domain(_ name: String) throws -> IETF.RFC.`1035`.Domain {
         try .init(name)
@@ -33,7 +22,7 @@ struct `IETF.RFC.5321.Exchanger Tests` {
         relayingAs names: [String] = [],
         seed: UInt64 = 0
     ) throws -> [String] {
-        var generator = Generator(state: seed)
+        var generator = Random.Splitmix64(seed: seed)
         return try IETF.RFC.`5321`.Exchanger.hosts(
             for: domain("example.org"),
             records: records,
