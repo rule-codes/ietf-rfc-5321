@@ -1,17 +1,17 @@
 [
   {
     "place": "Sources/IETF RFC 5321/IETF.RFC.5321.Command.Stream.swift append precondition",
-    "digest": "a6adfb7ecbcfca0c-0707bb34b4a5f81f",
+    "digest": "6448b9385ad1b55a-7c1c134bf84b9249",
     "claim": "safe",
     "reason": "start is never above buffer.count and never below 0: it begins at 0, append(_:) sets it back to 0, and next() sets it to feed + 1, where feed is an index of a line feed found in the window it cut from buffer, so feed + 1 is at most buffer.count. buffer gets shorter only here, just before start is 0 again. No code outside this package writes either.",
-    "writer": 10117
+    "writer": 11714
   },
   {
     "place": "Sources/IETF RFC 5321/IETF.RFC.5321.Reply.Stream.swift append precondition",
-    "digest": "87e59dfeed98ebd4-7c58680054affe6b",
+    "digest": "7052376a14c120a6-5a4c86b009c70752",
     "claim": "safe",
     "reason": "start is never above buffer.count and never below 0: it begins at 0, append(_:) sets it back to 0, and line() sets it to feed + 1, where feed is an index of a line feed found in the window it cut from buffer, so feed + 1 is at most buffer.count. buffer gets shorter only here, just before start is 0 again. No code outside this package writes either.",
-    "writer": 10117
+    "writer": 11714
   },
   {
     "place": "Sources/IETF RFC 5321 RFC 5322/IETF.RFC.5321.EmailAddress+IETF.RFC.5322.swift IETF.RFC.`5322`.Mailbox.init unrun",
