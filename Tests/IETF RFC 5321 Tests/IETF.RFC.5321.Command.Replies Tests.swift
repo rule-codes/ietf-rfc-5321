@@ -6,7 +6,7 @@ import Testing
 @Suite
 struct `IETF.RFC.5321.Command.Replies Tests` {
 
-    @Test
+    @Test(.tags(.`section 3.1`, .`section 3.8`, .`section 4.1.1.11`, .`section 4.2.4`, .`section 4.3.2`, .`section 4.5.3.1.9`))
     func `each command and the connection list their usual replies`() throws {
         typealias Command = IETF.RFC.`5321`.Command
 
@@ -36,17 +36,20 @@ struct `IETF.RFC.5321.Command.Replies Tests` {
         }
     }
 
-    @Test(arguments: [
-        ("NOPE\r\n", 500),
-        ("NOOP\n", 500),
-        ("NOOP \u{1}\r\n", 501),
-        ("NOOP \u{E9}\r\n", 500),
-        ("DATA now\r\n", 501),
-        ("EHLO\r\n", 501),
-        ("EHLO a_b\r\n", 501),
-        ("MAIL FROM:foo\r\n", 501),
-        ("RCPT TO:<a@b.com> =x\r\n", 501),
-    ])
+    @Test(
+        .tags(.`section 2.4`, .`section 4.1.2`, .`section 4.1.5`, .`section 4.2.4`, .`section 4.3.2`, .`section 4.5.3.1.9`),
+        arguments: [
+            ("NOPE\r\n", 500),
+            ("NOOP\n", 500),
+            ("NOOP \u{1}\r\n", 501),
+            ("NOOP \u{E9}\r\n", 500),
+            ("DATA now\r\n", 501),
+            ("EHLO\r\n", 501),
+            ("EHLO a_b\r\n", 501),
+            ("MAIL FROM:foo\r\n", 501),
+            ("RCPT TO:<a@b.com> =x\r\n", 501),
+        ]
+    )
     func `a command that cannot be read is answered with 500 or 501`(line: String, code: UInt16) {
         #expect(throws: IETF.RFC.`5321`.Command.Error.self) {
             try IETF.RFC.`5321`.Command(ascii: line.wire)
@@ -58,12 +61,12 @@ struct `IETF.RFC.5321.Command.Replies Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.3.2`, .`section 4.5.3.1.9`))
     func `a line too long is answered with 500`() {
         #expect(IETF.RFC.`5321`.Command.Error.tooLong(600).code == .unrecognizedCommand)
     }
 
-    @Test
+    @Test(.tags(.`section 4.5.3.1.9`))
     func `a path too long is answered with 501`() {
         let line = "RCPT TO:<\(String(repeating: "a", count: 250))@b.com>\r\n".wire
 

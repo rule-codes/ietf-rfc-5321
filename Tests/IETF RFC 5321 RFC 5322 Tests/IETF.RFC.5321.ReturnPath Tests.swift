@@ -16,7 +16,7 @@
     @Suite
     struct `IETF.RFC.5321.ReturnPath Tests` {
 
-        @Test(arguments: ["<>", "<JQP@bar.com>"])
+        @Test(.tags(.`section 4.4`, .`rule Return-path-line`), arguments: ["<>", "<JQP@bar.com>"])
         func `a return path line is written from a reverse path and read back`(path: String) throws {
             let returnPath = IETF.RFC.`5321`.ReturnPath(try .init(ascii: bytes(path)))
             let line = [Byte](returnPath)
@@ -46,14 +46,17 @@
             #expect(returnPath.path == .mailbox(try .init(#""a\"> b"@bar.com"#)))
         }
 
-        @Test(arguments: [
-            ("Received: <a@b.com>", IETF.RFC.`5321`.ReturnPath.Error.missingName),
-            ("Return-Path: ", .missingPath),
-            ("Return-Path: <\"a@b.com>", .missingPath),
-            ("Return-Path: (note <a@b.com>", .invalidToken(.unterminatedComment)),
-            ("Return-Path: <a@b.com> (note", .invalidToken(.unterminatedComment)),
-            ("Return-Path: a@b.com", .invalidPath(.missingBrackets)),
-        ])
+        @Test(
+            .tags(.`rule Return-path-line`),
+            arguments: [
+                ("Received: <a@b.com>", IETF.RFC.`5321`.ReturnPath.Error.missingName),
+                ("Return-Path: ", .missingPath),
+                ("Return-Path: <\"a@b.com>", .missingPath),
+                ("Return-Path: (note <a@b.com>", .invalidToken(.unterminatedComment)),
+                ("Return-Path: <a@b.com> (note", .invalidToken(.unterminatedComment)),
+                ("Return-Path: a@b.com", .invalidPath(.missingBrackets)),
+            ]
+        )
         func `a line that is no return path names what is wrong`(
             line: String,
             error: IETF.RFC.`5321`.ReturnPath.Error

@@ -53,7 +53,7 @@ struct `IETF.RFC.5321 Tests` {
         ] + letter + closing,
     ]
 
-    @Test(arguments: scenarios)
+    @Test(.tags(.`section D`, .`section D.1`, .`section D.2`, .`section D.4`, .`section D.3`), arguments: scenarios)
     func `a scenario of appendix D is read and written as the same bytes`(scenario: [String]) throws {
         func lines(_ side: String) -> [String] {
             scenario.filter { $0.hasPrefix(side) }.map { "\($0.dropFirst(3))\r\n" }

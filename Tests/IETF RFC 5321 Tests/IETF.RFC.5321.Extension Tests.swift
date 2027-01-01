@@ -5,7 +5,7 @@ import Testing
 @Suite
 struct `IETF.RFC.5321.Extension Tests` {
 
-    @Test
+    @Test(.tags(.`section 2.2.1`, .`section 2.2.2`, .`section 4.1.1.1`, .`section F.3`, .`rule ehlo-ok-rsp`, .`rule ehlo-line`))
     func `an EHLO answer is written and read back`() throws {
         let offer = IETF.RFC.`5321`.Extension.Offer(
             greeting: try .init(host: .init("foo.com"), text: .init("greets bar.com")),
@@ -39,11 +39,14 @@ struct `IETF.RFC.5321.Extension Tests` {
         #expect(offer["not a keyword"] == nil)
     }
 
-    @Test(arguments: [
-        ([""], IETF.RFC.`5321`.Extension.Error.emptyParameter),
-        (["a b"], .invalidByte(Byte(bitPattern: 0x20))),
-        ([String(repeating: "a", count: 600)], .tooLong(605)),
-    ])
+    @Test(
+        .tags(.`rule ehlo-param`),
+        arguments: [
+            ([""], IETF.RFC.`5321`.Extension.Error.emptyParameter),
+            (["a b"], .invalidByte(Byte(bitPattern: 0x20))),
+            ([String(repeating: "a", count: 600)], .tooLong(605)),
+        ]
+    )
     func `a parameter that cannot be written is refused`(
         parameters: [String],
         error: IETF.RFC.`5321`.Extension.Error
@@ -53,14 +56,14 @@ struct `IETF.RFC.5321.Extension Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 3.5.1`, .`section 3.5.2`))
     func `the optional commands have their keywords`() throws {
         #expect(IETF.RFC.`5321`.Keyword.expn == (try .init("expn")))
         #expect(IETF.RFC.`5321`.Keyword.help == (try .init("help")))
         #expect(IETF.RFC.`5321`.Keyword.vrfy == (try .init("vrfy")))
     }
 
-    @Test
+    @Test(.tags(.`section 2.2.2`, .`section 4.1.5`))
     func `a private keyword or verb begins with X in either case`() throws {
         #expect(try IETF.RFC.`5321`.Keyword("XFOO").isPrivate)
         #expect(try IETF.RFC.`5321`.Keyword("xfoo").isPrivate)

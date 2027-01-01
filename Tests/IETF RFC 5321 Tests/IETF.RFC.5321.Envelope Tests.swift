@@ -17,7 +17,7 @@ struct `IETF.RFC.5321.Envelope Tests` {
         try .init(from: .init(ascii: [Byte](utf8: from)), to: try to.map(forward))
     }
 
-    @Test
+    @Test(.tags(.`section 2.3.1`))
     func `an envelope holds a reverse-path and at least one forward-path`() throws {
         let envelope = try envelope("<Smith@bar.com>", ["<Jones@foo.com>", "<Brown@foo.com>"])
 
@@ -27,7 +27,7 @@ struct `IETF.RFC.5321.Envelope Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 3.9`, .`section 3.9.1`, .`section 3.9.2`))
     func `an alias changes the recipients only`() throws {
         let envelope = try envelope("<Smith@bar.com>", ["<staff@foo.com>", "<Brown@foo.com>"])
         let expanded = try envelope.expanding(
@@ -39,7 +39,7 @@ struct `IETF.RFC.5321.Envelope Tests` {
         #expect(expanded.forwardPaths.map(\.description) == ["<Jones@foo.com>", "<Green@foo.com>", "<Brown@foo.com>"])
     }
 
-    @Test
+    @Test(.tags(.`section 3.9`, .`section 3.9.1`, .`section 3.9.2`))
     func `a list answers to its administrator`() throws {
         let envelope = try envelope("<Smith@bar.com>", ["<list@foo.com>"])
         let expanded = try envelope.expanding(
@@ -51,7 +51,7 @@ struct `IETF.RFC.5321.Envelope Tests` {
         #expect(expanded.forwardPaths.map(\.description) == ["<Jones@foo.com>"])
     }
 
-    @Test
+    @Test(.tags(.`section 3.6.1`, .`section F.2`, .`section C`, .`section 3.6.3`, .`section 4.5.5`, .`section 6.1`))
     func `a notification goes to the reverse-path without its source route`() throws {
         let failed = try envelope("<@a,@b:user@d>", ["<Jones@foo.com>"])
         let notification = try #require(failed.notification)
@@ -61,7 +61,7 @@ struct `IETF.RFC.5321.Envelope Tests` {
         #expect(notification.notification == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 4.5.3.1.8`))
     func `more than a hundred recipients are divided in order`() throws {
         let envelope = try envelope("<Smith@bar.com>", (0..<201).map { "<r\($0)@foo.com>" })
         let parts = try envelope.divided()
@@ -71,7 +71,7 @@ struct `IETF.RFC.5321.Envelope Tests` {
         #expect(parts.allSatisfy { $0.reversePath == envelope.reversePath })
     }
 
-    @Test(arguments: [0, -1])
+    @Test(.tags(.`section 4.5.3.1.8`), arguments: [0, -1])
     func `a limit that lets no recipient through is refused, and no recipient is lost`(_ limit: Int) throws {
         let envelope = try envelope("<Smith@bar.com>", ["<Jones@foo.com>"])
 

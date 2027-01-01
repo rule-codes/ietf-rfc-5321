@@ -15,7 +15,23 @@ struct `IETF.RFC.5321.Session Tests` {
         return session
     }
 
-    @Test
+    @Test(
+        .tags(
+            .`section 2.3.6`,
+            .`section 3.3`,
+            .`section 4.1.1.2`,
+            .`rule mail`,
+            .`section 4.1.1.3`,
+            .`rule rcpt`,
+            .`section 4.1.1.4`,
+            .`rule data`,
+            .`section 4.1.4`,
+            .`section D`,
+            .`section D.1`,
+            .`section D.2`,
+            .`section D.4`
+        )
+    )
     func `the transaction of appendix D.1 ends in an envelope`() throws {
         var session = try session([
             "EHLO bar.com", "MAIL FROM:<Smith@bar.com>", "RCPT TO:<Jones@foo.com>", "RCPT TO:<Brown@foo.com>", "DATA",
@@ -32,14 +48,17 @@ struct `IETF.RFC.5321.Session Tests` {
         #expect(session.allows(try command("MAIL FROM:<Smith@bar.com>")))
     }
 
-    @Test(arguments: [
-        ([String](), "MAIL FROM:<Smith@bar.com>"),
-        (["EHLO bar.com"], "RCPT TO:<Jones@foo.com>"),
-        (["EHLO bar.com"], "DATA"),
-        (["EHLO bar.com", "MAIL FROM:<Smith@bar.com>"], "DATA"),
-        (["EHLO bar.com", "MAIL FROM:<Smith@bar.com>"], "MAIL FROM:<Smith@bar.com>"),
-        (["QUIT"], "NOOP"),
-    ])
+    @Test(
+        .tags(.`section 3.3`, .`section 4.1.4`),
+        arguments: [
+            ([String](), "MAIL FROM:<Smith@bar.com>"),
+            (["EHLO bar.com"], "RCPT TO:<Jones@foo.com>"),
+            (["EHLO bar.com"], "DATA"),
+            (["EHLO bar.com", "MAIL FROM:<Smith@bar.com>"], "DATA"),
+            (["EHLO bar.com", "MAIL FROM:<Smith@bar.com>"], "MAIL FROM:<Smith@bar.com>"),
+            (["QUIT"], "NOOP"),
+        ]
+    )
     func `a command out of order is answered 503 and changes nothing`(before: [String], refused: String) throws {
         var session = try session(before)
         let held = session
@@ -51,12 +70,18 @@ struct `IETF.RFC.5321.Session Tests` {
         #expect(IETF.RFC.`5321`.Session.Error.badSequence.code == .badSequence)
     }
 
-    @Test(arguments: ["NOOP", "HELP", "EXPN list", "VRFY Smith", "RSET"])
+    @Test(
+        .tags(.`section 4.1.1.5`, .`rule rset`, .`section 4.1.1.7`, .`rule expn`, .`section 4.1.1.8`, .`rule help`, .`section 4.1.4`),
+        arguments: ["NOOP", "HELP", "EXPN list", "VRFY Smith", "RSET"]
+    )
     func `some commands are allowed at any time`(line: String) throws {
         #expect(try session([]).allows(try command(line)))
     }
 
-    @Test(arguments: ["RSET", "EHLO bar.com", "QUIT"])
+    @Test(
+        .tags(.`section 2.3.6`, .`section 3.8`, .`section 4.1.1.1`, .`section F.3`, .`section 4.1.1.5`, .`rule rset`, .`section 4.1.1.10`, .`rule quit`, .`section 4.1.4`),
+        arguments: ["RSET", "EHLO bar.com", "QUIT"]
+    )
     func `RSET, a new EHLO and QUIT end the transaction`(line: String) throws {
         let session = try session(["EHLO bar.com", "MAIL FROM:<Smith@bar.com>", "RCPT TO:<Jones@foo.com>", line])
 
@@ -65,7 +90,7 @@ struct `IETF.RFC.5321.Session Tests` {
         #expect(session.isClosed == (line == "QUIT"))
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.1.6`, .`rule vrfy`, .`section 4.1.1.9`, .`rule noop`))
     func `the end of data without data is out of order, and a question changes nothing`() throws {
         var session = IETF.RFC.`5321`.Session()
         #expect(throws: IETF.RFC.`5321`.Session.Error.badSequence) { try session.endData() }

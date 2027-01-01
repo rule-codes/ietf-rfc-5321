@@ -5,7 +5,7 @@ import Testing
 @Suite
 struct `IETF.RFC.5321.Path Tests` {
 
-    @Test
+    @Test(.tags(.`section 3.6.3`, .`section 4.5.5`, .`section 6.1`, .`rule Reverse-path`, .`rule Forward-path`, .`rule Path`))
     func `an empty reverse path is null and an empty forward path is refused`() throws {
         #expect(try IETF.RFC.`5321`.Path.Reverse(ascii: "<>".wire) == .null)
         #expect(throws: IETF.RFC.`5321`.Path.Error.invalidMailbox(.missingAtSign)) {
@@ -13,7 +13,7 @@ struct `IETF.RFC.5321.Path Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 3.6.1`, .`section F.2`, .`section C`, .`rule Reverse-path`, .`rule Forward-path`, .`rule Path`, .`rule A-d-l`, .`rule At-domain`))
     func `a source route is read and dropped`() throws {
         let path = try IETF.RFC.`5321`.Path.Forward(ascii: "<@one.com,@two.com:joe@three.com>".wire)
 
@@ -21,14 +21,17 @@ struct `IETF.RFC.5321.Path Tests` {
         #expect(path.description == "<joe@three.com>")
     }
 
-    @Test(arguments: ["<@one.com>", "<@one.com,two.com:joe@three.com>", "<@one.com,:joe@three.com>", "<@-:joe@three.com>"])
+    @Test(
+        .tags(.`section 3.6.1`, .`section F.2`, .`section C`, .`rule A-d-l`, .`rule At-domain`),
+        arguments: ["<@one.com>", "<@one.com,two.com:joe@three.com>", "<@one.com,:joe@three.com>", "<@-:joe@three.com>"]
+    )
     func `a malformed source route is refused`(path: String) {
         #expect(throws: IETF.RFC.`5321`.Path.Error.invalidRoute) {
             try IETF.RFC.`5321`.Path.Forward(ascii: path.wire)
         }
     }
 
-    @Test
+    @Test(.tags(.`rule Reverse-path`, .`rule Forward-path`, .`rule Path`))
     func `a path stands between its brackets`() {
         #expect(throws: IETF.RFC.`5321`.Path.Error.missingBrackets) {
             try IETF.RFC.`5321`.Path.Reverse(ascii: "a@b.com".wire)
@@ -48,7 +51,7 @@ struct `IETF.RFC.5321.Path Tests` {
         #expect(IETF.RFC.`5321`.Mailbox(address).description == "john@example.com")
     }
 
-    @Test
+    @Test(.tags(.`section 2.3.11`, .`rule Mailbox`))
     func `a mailbox reads a quoted local part that holds an at sign`() throws {
         let mailbox = try IETF.RFC.`5321`.Mailbox("\"a@b \\\" c\"@example.com")
 
@@ -62,7 +65,19 @@ struct `IETF.RFC.5321.Path Tests` {
         #expect(throws: IETF.RFC.`5321`.Path.Error.self) { try IETF.RFC.`5321`.Path.Reverse(ascii: path.wire) }
     }
 
-    @Test
+    @Test(
+        .tags(
+            .`section 4.1.3`,
+            .`rule address-literal`,
+            .`rule IPv6-address-literal`,
+            .`rule IPv6-addr`,
+            .`rule IPv6-hex`,
+            .`rule IPv6-full`,
+            .`rule IPv6-comp`,
+            .`rule IPv6v4-full`,
+            .`rule IPv6v4-comp`
+        )
+    )
     func `an address literal names what is wrong with it`() {
         #expect(throws: IETF.RFC.`5321`.Host.Error.invalidLiteral(.missingBrackets)) {
             try IETF.RFC.`5321`.Host("[")
@@ -75,7 +90,7 @@ struct `IETF.RFC.5321.Path Tests` {
 
 extension `IETF.RFC.5321.Path Tests` {
 
-    @Test
+    @Test(.tags(.`section 2.3.11`, .`section 2.4`, .`rule Mailbox`))
     func `all quoted forms of a mailbox are equal and the case of its domain does not count`() throws {
         let quoted = try IETF.RFC.`5321`.Mailbox(#""smith"@a.com"#)
         let plain = try IETF.RFC.`5321`.Mailbox("smith@A.COM")
@@ -85,20 +100,20 @@ extension `IETF.RFC.5321.Path Tests` {
         #expect(try IETF.RFC.`5321`.Mailbox("Smith@a.com") != plain)
     }
 
-    @Test(arguments: ["a@b.com.", "a@.", "a@b.com.."])
+    @Test(.tags(.`section 2.3.5`, .`rule Domain`, .`rule sub-domain`, .`rule Let-dig`, .`rule Ldh-str`), arguments: ["a@b.com.", "a@.", "a@b.com.."])
     func `a domain has no dot at its end`(address: String) {
         #expect(throws: IETF.RFC.`5321`.Mailbox.Error.self) { try IETF.RFC.`5321`.Mailbox(address) }
         #expect(throws: IETF.RFC.`5321`.EmailAddress.Error.self) { try IETF.RFC.`5321`.EmailAddress(address) }
     }
 
-    @Test
+    @Test(.tags(.`rule A-d-l`, .`rule At-domain`))
     func `a hop of a source route has no dot at its end`() {
         #expect(throws: IETF.RFC.`5321`.Path.Error.invalidRoute) {
             try IETF.RFC.`5321`.Path.Forward(ascii: "<@a.com.:joe@three.com>".wire)
         }
     }
 
-    @Test
+    @Test(.tags(.`section 3.6.1`, .`section F.2`, .`section C`, .`section 4.1.1.3`, .`rule rcpt`))
     func `the source route of section 4.1.1.3 is read in RCPT TO and in MAIL FROM`() throws {
         let route = "<@hosta.int,@jkl.org:userc@d.bar.org>"
         let mailbox = try IETF.RFC.`5321`.Mailbox("userc@d.bar.org")
@@ -110,7 +125,7 @@ extension `IETF.RFC.5321.Path Tests` {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 2.3.4`, .`section 2.3.5`, .`section 4.5.3.1.2`, .`rule Domain`, .`rule sub-domain`, .`rule Let-dig`, .`rule Ldh-str`))
     func `a domain of 255 octets passes and one of 256 does not`() throws {
         let label = String(repeating: "a", count: 63)
         let longest = [label, label, label, label].joined(separator: ".")
@@ -124,25 +139,41 @@ extension `IETF.RFC.5321.Path Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 2.3.5`, .`section 4.1.2`, .`rule Domain`, .`rule sub-domain`, .`rule Let-dig`, .`rule Ldh-str`))
     func `an underscore in a domain is refused`() {
         #expect(throws: IETF.RFC.`5321`.Host.Error.self) { try IETF.RFC.`5321`.Host("a_b.com") }
     }
 
-    @Test(arguments: [("[001.002.003.004]", "[1.2.3.4]"), ("[010.000.0.255]", "[10.0.0.255]")])
+    @Test(
+        .tags(.`section 2.3.4`, .`section 4.1.3`, .`rule address-literal`, .`rule IPv4-address-literal`, .`rule Snum`),
+        arguments: [("[001.002.003.004]", "[1.2.3.4]"), ("[010.000.0.255]", "[10.0.0.255]")]
+    )
     func `an Snum of one to three digits is decimal`(literal: String, decimal: String) throws {
         #expect(try IETF.RFC.`5321`.Host(literal).description == decimal)
     }
 
-    @Test(arguments: ["[0001.2.3.4]", "[1.2.3.256]", "[1.2.3]", "[1.2.3.4.]", "[1..3.4]"])
+    @Test(.tags(.`section 4.1.3`, .`rule address-literal`, .`rule IPv4-address-literal`, .`rule Snum`), arguments: ["[0001.2.3.4]", "[1.2.3.256]", "[1.2.3]", "[1.2.3.4.]", "[1..3.4]"])
     func `a malformed IPv4 literal is refused`(literal: String) {
         #expect(throws: IETF.RFC.`5321`.Host.Error.self) { try IETF.RFC.`5321`.Host(literal) }
     }
 
-    @Test(arguments: [
-        "[IPv6:2001:db8:0:0:0:0:0:1]", "[IPv6:2001:db8::1]", "[IPv6:0:0:0:0:0:ffff:192.0.2.1]",
-        "[IPv6:::ffff:192.0.2.1]", "[ipv6:2001:db8::1]", "[IPV6:2001:DB8::1]",
-    ])
+    @Test(
+        .tags(
+            .`section 4.1.3`,
+            .`rule address-literal`,
+            .`rule IPv6-address-literal`,
+            .`rule IPv6-addr`,
+            .`rule IPv6-hex`,
+            .`rule IPv6-full`,
+            .`rule IPv6-comp`,
+            .`rule IPv6v4-full`,
+            .`rule IPv6v4-comp`
+        ),
+        arguments: [
+            "[IPv6:2001:db8:0:0:0:0:0:1]", "[IPv6:2001:db8::1]", "[IPv6:0:0:0:0:0:ffff:192.0.2.1]",
+            "[IPv6:::ffff:192.0.2.1]", "[ipv6:2001:db8::1]", "[IPV6:2001:DB8::1]",
+        ]
+    )
     func `an IPv6 literal is read in each form with its tag in any case`(literal: String) throws {
         let host = try IETF.RFC.`5321`.Host(literal)
 
@@ -152,7 +183,7 @@ extension `IETF.RFC.5321.Path Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 2.3.4`, .`section 4.1.3`, .`rule address-literal`, .`rule Mailbox`, .`rule General-address-literal`, .`rule Standardized-tag`, .`rule dcontent`))
     func `a general address literal holds its tag and content`() throws {
         let host = try IETF.RFC.`5321`.Host("[Tag:abc:def]")
 
@@ -162,12 +193,15 @@ extension `IETF.RFC.5321.Path Tests` {
         #expect(try IETF.RFC.`5321`.Mailbox("a@[Tag:abc]").description == "a@[Tag:abc]")
     }
 
-    @Test(arguments: ["[:abc]", "[Tag-:abc]", "[T g:abc]", "[Tag:]", "[Tag:a b]", "[Tag:a[b]", "[Tag:a\\b]", "[Tag:a]b]"])
+    @Test(
+        .tags(.`section 4.1.3`, .`rule address-literal`, .`rule General-address-literal`, .`rule Standardized-tag`, .`rule dcontent`),
+        arguments: ["[:abc]", "[Tag-:abc]", "[T g:abc]", "[Tag:]", "[Tag:a b]", "[Tag:a[b]", "[Tag:a\\b]", "[Tag:a]b]"]
+    )
     func `a malformed general address literal is refused`(literal: String) {
         #expect(throws: IETF.RFC.`5321`.Host.Error.self) { try IETF.RFC.`5321`.Host(literal) }
     }
 
-    @Test
+    @Test(.tags(.`rule General-address-literal`, .`rule Standardized-tag`, .`rule dcontent`))
     func `a general address literal does not take the IPv6 tag`() {
         #expect(throws: IETF.RFC.`5321`.Host.Literal.Error.invalidTag("IPv6")) {
             try IETF.RFC.`5321`.Host.Literal.General(tag: "IPv6", content: "1")
@@ -177,7 +211,7 @@ extension `IETF.RFC.5321.Path Tests` {
 
 extension `IETF.RFC.5321.Path Tests` {
 
-    @Test(arguments: ["<postmaster@foo.com>", "<POSTMASTER@foo.com>", "<\"PostMaster\"@foo.com>"])
+    @Test(.tags(.`section 4.1.1.3`, .`rule rcpt`, .`section 4.5.1`), arguments: ["<postmaster@foo.com>", "<POSTMASTER@foo.com>", "<\"PostMaster\"@foo.com>"])
     func `the administrator of a domain is one mailbox in any case, and is written as it was read`(path: String) throws {
         let read = try IETF.RFC.`5321`.Path.Forward(ascii: path.wire)
         let named = try IETF.RFC.`5321`.Path.Forward(ascii: "<Postmaster@foo.com>".wire)

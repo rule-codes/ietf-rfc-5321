@@ -5,16 +5,19 @@ import Testing
 @Suite
 struct `IETF.RFC.5321.Reply.Greeting Tests` {
 
-    @Test(arguments: [
-        ("220 ISIF.USC.EDU Service ready", "ISIF.USC.EDU", "Service ready"),
-        ("220 mail.example.com SuperSMTP v 6.1.2 Service ready", "mail.example.com", "SuperSMTP v 6.1.2 Service ready"),
-        ("220 [10.0.0.1] Clueless host service ready", "[10.0.0.1]", "Clueless host service ready"),
-        ("221 foo.com", "foo.com", ""),
-        (
-            "421 foo.com Service not available, closing transmission channel", "foo.com",
-            "Service not available, closing transmission channel"
-        ),
-    ])
+    @Test(
+        .tags(.`section 3.1`, .`section 4.3.1`, .`rule Greeting`),
+        arguments: [
+            ("220 ISIF.USC.EDU Service ready", "ISIF.USC.EDU", "Service ready"),
+            ("220 mail.example.com SuperSMTP v 6.1.2 Service ready", "mail.example.com", "SuperSMTP v 6.1.2 Service ready"),
+            ("220 [10.0.0.1] Clueless host service ready", "[10.0.0.1]", "Clueless host service ready"),
+            ("221 foo.com", "foo.com", ""),
+            (
+                "421 foo.com Service not available, closing transmission channel", "foo.com",
+                "Service not available, closing transmission channel"
+            ),
+        ]
+    )
     func `a greeting opens with the host and may go on`(line: String, host: String, text: String) throws {
         var stream = IETF.RFC.`5321`.Reply.Stream()
         stream.append("\(line)\r\n".wire)
@@ -27,7 +30,7 @@ struct `IETF.RFC.5321.Reply.Greeting Tests` {
         #expect(try IETF.RFC.`5321`.Reply.Greeting(host: greeting.host, text: greeting.text) == greeting)
     }
 
-    @Test
+    @Test(.tags(.`section 4.3.1`, .`rule Greeting`))
     func `another reply or a first word that is no host is no greeting`() throws {
         #expect(IETF.RFC.`5321`.Reply.Greeting(try IETF.RFC.`5321`.Reply(.completed, .init("foo.com"))) == nil)
         #expect(IETF.RFC.`5321`.Reply.Greeting(try IETF.RFC.`5321`.Reply(.ready, .init("not_a_host ready"))) == nil)
@@ -47,7 +50,7 @@ struct `IETF.RFC.5321.Reply.Greeting Tests` {
 
 extension `IETF.RFC.5321.Reply.Greeting Tests` {
 
-    @Test
+    @Test(.tags(.`section 3.1`, .`section 4.3.1`, .`rule Greeting`))
     func `a greeting of more than one line has its host on the first and may end in a bare code`() throws {
         var stream = IETF.RFC.`5321`.Reply.Stream()
         stream.append("220-[IPv6:2001:db8::1] ready\r\n220-\r\n220-No spam\r\n220\r\n".wire)
@@ -59,7 +62,7 @@ extension `IETF.RFC.5321.Reply.Greeting Tests` {
         #expect(reply.lines.map(\.description) == ["[IPv6:2001:db8::1] ready", "", "No spam", ""])
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.1.1`, .`section F.3`, .`section 4.2`, .`rule Reply-line`, .`rule textstring`, .`rule ehlo-greet`))
     func `the greeting in an EHLO answer holds any ASCII character but CR and LF, and other text does not`() throws {
         let greet = (UInt8(0)..<128).filter { $0 != 10 && $0 != 13 }.map(Byte.init(bitPattern:))
         var stream = IETF.RFC.`5321`.Reply.Stream()

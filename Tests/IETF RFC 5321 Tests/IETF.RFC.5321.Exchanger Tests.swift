@@ -31,14 +31,14 @@ struct `IETF.RFC.5321.Exchanger Tests` {
         ).map(\.name)
     }
 
-    @Test
+    @Test(.tags(.`section 5.1`))
     func `the lowest preference number comes first`() throws {
         let records = [try mx(30, "c.example"), try mx(10, "a.example"), try mx(20, "b.example")]
 
         #expect(try hosts(records) == ["a.example", "b.example", "c.example"])
     }
 
-    @Test
+    @Test(.tags(.`section 5.1`))
     func `equal preferences come in an order the generator decides`() throws {
         let records = [try mx(10, "a.example"), try mx(10, "b.example"), try mx(20, "c.example")]
         let orders = try Set((0..<64).map { try hosts(records, seed: $0) })
@@ -52,13 +52,13 @@ struct `IETF.RFC.5321.Exchanger Tests` {
         #expect(try hosts(records, seed: 7) == hosts(records, seed: 7))
     }
 
-    @Test
+    @Test(.tags(.`section 5.1`))
     func `without an MX record the domain itself is the host`() throws {
         #expect(try hosts([]) == ["example.org"])
         #expect(try hosts([.cname(domain("other.example"))]) == ["example.org"])
     }
 
-    @Test
+    @Test(.tags(.`section 5.1`))
     func `a relay drops its own preference and every higher number`() throws {
         let records = [
             try mx(10, "a.example"), try mx(20, "Relay.example"),
@@ -69,7 +69,7 @@ struct `IETF.RFC.5321.Exchanger Tests` {
         #expect(try hosts(records, relayingAs: ["c.example", "relay.example"]) == ["a.example"])
     }
 
-    @Test
+    @Test(.tags(.`section 5.1`))
     func `a relay with no record left has an error`() throws {
         let records = [try mx(10, "relay.example"), try mx(20, "a.example")]
 

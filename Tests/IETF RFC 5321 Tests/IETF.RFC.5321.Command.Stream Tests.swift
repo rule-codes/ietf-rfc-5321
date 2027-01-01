@@ -5,7 +5,7 @@ import Testing
 @Suite
 struct `IETF.RFC.5321.Command.Stream Tests` {
 
-    @Test
+    @Test(.tags(.`section 2.3.8`))
     func `lines are cut at CRLF however the bytes arrive`() throws {
         var stream = IETF.RFC.`5321`.Command.Stream()
         var lines: [String] = []
@@ -39,7 +39,7 @@ struct `IETF.RFC.5321.Command.Stream Tests` {
         #expect(stream.isEmpty)
     }
 
-    @Test
+    @Test(.tags(.`section 2.3.8`))
     func `a line feed on its own does not end a command`() throws {
         var stream = IETF.RFC.`5321`.Command.Stream()
         stream.append("\nNO\nOP\r\r\n".wire)

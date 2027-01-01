@@ -14,7 +14,7 @@ struct `IETF.RFC.5321.Content Tests` {
         (".a\r\nb.c\r\n.\r\n\r\n.d\r\n", "..a\r\nb.c\r\n..\r\n\r\n..d\r\n.\r\n"),
     ]
 
-    @Test(arguments: letters)
+    @Test(.tags(.`section 2.3.1`, .`section 2.3.9`, .`section 4.5.2`), arguments: letters)
     func `a letter cut at any byte is written with its dots doubled and an end mark`(
         letter: String,
         wire: String
@@ -30,7 +30,7 @@ struct `IETF.RFC.5321.Content Tests` {
         }
     }
 
-    @Test(arguments: letters)
+    @Test(.tags(.`section 2.3.9`, .`section 4.1.1.4`, .`rule data`, .`section 4.5.2`), arguments: letters)
     func `a letter cut at any byte is read back up to its end mark`(letter: String, wire: String) throws {
         let bytes = wire.wire
         for cut in bytes.indices {
@@ -43,7 +43,7 @@ struct `IETF.RFC.5321.Content Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.1.4`, .`rule data`))
     func `a last line without its end gets one`() throws {
         var writer = IETF.RFC.`5321`.Content.Writer()
         var output: [Byte] = []
@@ -55,7 +55,7 @@ struct `IETF.RFC.5321.Content Tests` {
         #expect(String(wire: output) == "a\r\n.\r\n..b\r\n.\r\n")
     }
 
-    @Test
+    @Test(.tags(.`section 4.5.2`))
     func `a dot before other text at the start of a line is dropped`() throws {
         var reader = IETF.RFC.`5321`.Content.Reader()
         var output: [Byte] = []
@@ -63,16 +63,19 @@ struct `IETF.RFC.5321.Content Tests` {
         #expect(String(wire: output) == "a\r\n")
     }
 
-    @Test(arguments: [
-        ("a\nb\r\n", IETF.RFC.`5321`.Content.Error.loneLineFeed),
-        ("a\n.\nMAIL FROM:<evil@example.com>\r\n", .loneLineFeed),
-        ("a\r\n.\nMAIL FROM:<evil@example.com>\r\n", .loneLineFeed),
-        ("\n", .loneLineFeed),
-        ("a\rb\r\n", .loneCarriageReturn),
-        ("a\r.\r\nMAIL FROM:<evil@example.com>\r\n", .loneCarriageReturn),
-        ("a\r\n.\rMAIL FROM:<evil@example.com>\r\n", .loneCarriageReturn),
-        ("a\r\r\n", .loneCarriageReturn),
-    ])
+    @Test(
+        .tags(.`section 2.3.8`, .`section 4.1.1.4`, .`rule data`),
+        arguments: [
+            ("a\nb\r\n", IETF.RFC.`5321`.Content.Error.loneLineFeed),
+            ("a\n.\nMAIL FROM:<evil@example.com>\r\n", .loneLineFeed),
+            ("a\r\n.\nMAIL FROM:<evil@example.com>\r\n", .loneLineFeed),
+            ("\n", .loneLineFeed),
+            ("a\rb\r\n", .loneCarriageReturn),
+            ("a\r.\r\nMAIL FROM:<evil@example.com>\r\n", .loneCarriageReturn),
+            ("a\r\n.\rMAIL FROM:<evil@example.com>\r\n", .loneCarriageReturn),
+            ("a\r\r\n", .loneCarriageReturn),
+        ]
+    )
     func `a letter with a lone CR or LF passes in neither direction, cut at any byte`(
         letter: String,
         error: IETF.RFC.`5321`.Content.Error
@@ -114,7 +117,7 @@ struct `IETF.RFC.5321.Content Tests` {
 
 extension `IETF.RFC.5321.Content Tests` {
 
-    @Test
+    @Test(.tags(.`section 2.2.3`, .`section 2.3.1`, .`section 2.4`, .`section A`))
     func `a byte with the high bit set is refused unless the writer is told it is allowed`() throws {
         var output: [Byte] = []
         var strict = IETF.RFC.`5321`.Content.Writer()
@@ -128,7 +131,7 @@ extension `IETF.RFC.5321.Content Tests` {
         #expect(output == [Byte](utf8: "é"))
     }
 
-    @Test
+    @Test(.tags(.`section 4.5.2`))
     func `control characters below 128 pass unchanged`() throws {
         let controls = (UInt8(0)..<32).filter { $0 != 10 && $0 != 13 }.map(Byte.init(bitPattern:))
         var output: [Byte] = []

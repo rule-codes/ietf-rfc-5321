@@ -20,7 +20,7 @@
     @Suite
     struct `IETF.RFC.5321.Stamp Tests` {
 
-        @Test
+        @Test(.tags(.`section 4.4`, .`section D.3`, .`section F.5`))
         func `the time stamp line of appendix D.3 is read and written`() throws {
             let stamp = try read("Received: from bar.com by foo.com ; Thu, 21 May 1998\r\n    05:33:29 -0700\r\n")
 
@@ -33,7 +33,7 @@
             )
         }
 
-        @Test
+        @Test(.tags(.`section 4.4`, .`rule Time-stamp-line`, .`rule From-domain`, .`rule By-domain`, .`rule Opt-info`, .`rule Extended-Domain`, .`rule TCP-info`, .`rule ID`, .`rule For`))
         func `every clause is made, written and read back`() throws {
             let connection = IETF.RFC.`5321`.Stamp.TCPInfo(
                 domain: try .init("mail.bar.com"),
@@ -63,7 +63,24 @@
             #expect(try IETF.RFC.`5321`.Stamp(ascii: line) == stamp)
         }
 
-        @Test
+        @Test(
+            .tags(
+                .`rule Time-stamp-line`,
+                .`rule From-domain`,
+                .`rule By-domain`,
+                .`rule Opt-info`,
+                .`rule Extended-Domain`,
+                .`rule TCP-info`,
+                .`rule Via`,
+                .`rule Link`,
+                .`rule Addtl-Link`,
+                .`rule With`,
+                .`rule Protocol`,
+                .`rule Attdl-Protocol`,
+                .`rule ID`,
+                .`rule For`
+            )
+        )
         func `keywords in capitals, comments and a mailbox after for are read`() throws {
             let stamp = try read(
                 "RECEIVED: FROM [192.0.2.7] ([IPv6:2001:db8::1]) BY foo.com (Postfix)\r\n"
@@ -77,7 +94,7 @@
             #expect(stamp.recipient == .mailbox(try .init("jones@foo.com")))
         }
 
-        @Test
+        @Test(.tags(.`section 4.4`, .`rule Extended-Domain`, .`rule TCP-info`))
         func `an address literal without TCP information is refused`() throws {
             #expect(throws: IETF.RFC.`5321`.Stamp.Error.missingConnection) {
                 try IETF.RFC.`5321`.Stamp.ExtendedDomain(.literal(try .init(ascii: bytes("[192.0.2.1]"))))
@@ -91,7 +108,7 @@
             }
         }
 
-        @Test
+        @Test(.tags(.`rule Via`, .`rule Link`, .`rule Addtl-Link`, .`rule With`, .`rule Protocol`, .`rule Attdl-Protocol`))
         func `link and protocol names that differ in case are one in a set`() throws {
             let links: Set<IETF.RFC.`5321`.Stamp.Link> = [
                 .init(try .init("tor")),
@@ -108,23 +125,26 @@
             #expect(protocols.count == 2)
         }
 
-        @Test
+        @Test(.tags(.`section 4.4`, .`rule For`))
         func `for holds exactly one path`() {
             #expect(throws: IETF.RFC.`5321`.Stamp.Error.self) {
                 try read("Received: from a.com by b.com for <x@b.com> <y@b.com>; Thu, 21 May 1998 05:33:29 -0700")
             }
         }
 
-        @Test(arguments: [
-            "Date: Thu, 21 May 1998 05:33:29 -0700",
-            "Received: by foo.com; Thu, 21 May 1998 05:33:29 -0700",
-            "Received: from bar.com; Thu, 21 May 1998 05:33:29 -0700",
-            "Received: from bar.com by foo.com",
-            "Received: from bar.com by foo.com with; Thu, 21 May 1998 05:33:29 -0700",
-            "Received: from bar.com by foo.com with SMTP with SMTP; Thu, 21 May 1998 05:33:29 -0700",
-            "Received: from bar.com by foo.com; yesterday",
-            "Received: from bar.com (unclosed by foo.com; Thu, 21 May 1998 05:33:29 -0700",
-        ])
+        @Test(
+            .tags(.`rule Time-stamp-line`, .`rule From-domain`, .`rule By-domain`, .`rule Opt-info`),
+            arguments: [
+                "Date: Thu, 21 May 1998 05:33:29 -0700",
+                "Received: by foo.com; Thu, 21 May 1998 05:33:29 -0700",
+                "Received: from bar.com; Thu, 21 May 1998 05:33:29 -0700",
+                "Received: from bar.com by foo.com",
+                "Received: from bar.com by foo.com with; Thu, 21 May 1998 05:33:29 -0700",
+                "Received: from bar.com by foo.com with SMTP with SMTP; Thu, 21 May 1998 05:33:29 -0700",
+                "Received: from bar.com by foo.com; yesterday",
+                "Received: from bar.com (unclosed by foo.com; Thu, 21 May 1998 05:33:29 -0700",
+            ]
+        )
         func `a line that does not fit the form gives an error`(line: String) {
             #expect(throws: IETF.RFC.`5321`.Stamp.Error.self) { try read(line) }
         }
@@ -159,14 +179,14 @@
             }
         }
 
-        @Test
+        @Test(.tags(.`rule Via`, .`rule Link`, .`rule Addtl-Link`))
         func `a comment between a clause and its value is passed over`() throws {
             let stamp = try read("Received: from a.com by b.com via (by wire) TCP; 21 May 1998 05:33:29 -0700")
 
             #expect(stamp.via == .tcp)
         }
 
-        @Test(arguments: ["(a b c)", "([192.0.2.1] [192.0.2.1])", "(- [192.0.2.1])", "(a.com b.com)", "()"])
+        @Test(.tags(.`rule Extended-Domain`, .`rule TCP-info`), arguments: ["(a b c)", "([192.0.2.1] [192.0.2.1])", "(- [192.0.2.1])", "(a.com b.com)", "()"])
         func `a comment that is no TCP information gives no connection`(comment: String) throws {
             let stamp = try read("Received: from a.com \(comment) by b.com; 21 May 1998 05:33:29 -0700")
 
@@ -192,7 +212,7 @@
             }
         }
 
-        @Test
+        @Test(.tags(.`section F.5`))
         func `a year has four digits`() {
             #expect(throws: IETF.RFC.`5321`.Stamp.Error.invalidYear(10000)) {
                 try read("Received: from a.com by b.com; 21 May 10000 05:33:29 -0700")
