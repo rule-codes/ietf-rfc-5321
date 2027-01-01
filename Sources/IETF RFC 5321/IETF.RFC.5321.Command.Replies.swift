@@ -22,7 +22,7 @@ extension IETF.RFC.`5321`.Command {
 
 extension IETF.RFC.`5321`.Command.Replies {
 
-    public static let connection = Self(success: [.ready], error: [.transactionFailed])
+    public static let connection = Self(success: [.ready], error: [.hostDoesNotAcceptMail, .transactionFailed])
 
     public static let content = Self(
         success: [.completed],
@@ -60,7 +60,7 @@ extension IETF.RFC.`5321`.Command {
                 error: [
                     .mailboxUnavailable, .userNotLocal, .exceededStorage, .mailboxNameNotAllowed, .mailboxBusy,
                     .localError, .insufficientStorage, .badSequence, .parametersNotAccommodated,
-                    .parametersNotRecognized,
+                    .parametersNotRecognized, .domainDoesNotAcceptMail,
                 ]
             )
 

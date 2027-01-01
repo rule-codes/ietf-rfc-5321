@@ -21,12 +21,14 @@ extension IETF.RFC.`5321`.Reply.Code {
             case .commandNotImplemented: "Command not implemented"
             case .badSequence: "Bad sequence of commands"
             case .parameterNotImplemented: "Command parameter not implemented"
+            case .hostDoesNotAcceptMail: "Host does not accept mail"
             case .mailboxUnavailable: "Requested action not taken: mailbox unavailable"
             case .userNotLocal: "User not local; please try"
             case .exceededStorage: "Requested mail action aborted: exceeded storage allocation"
             case .mailboxNameNotAllowed: "Requested action not taken: mailbox name not allowed"
             case .transactionFailed: "Transaction failed"
             case .parametersNotRecognized: "MAIL FROM/RCPT TO parameters not recognized or not implemented"
+            case .domainDoesNotAcceptMail: "Domain does not accept mail"
             default: nil
             }
         return words.map(IETF.RFC.`5321`.Reply.Text.init(known:))

@@ -36,6 +36,8 @@ extension IETF.RFC.`5321`.Reply.Code {
 
     public static let parameterNotImplemented = Self(known: 504)
 
+    public static let hostDoesNotAcceptMail = Self(known: 521)
+
     public static let mailboxUnavailable = Self(known: 550)
 
     public static let userNotLocal = Self(known: 551)
@@ -47,4 +49,6 @@ extension IETF.RFC.`5321`.Reply.Code {
     public static let transactionFailed = Self(known: 554)
 
     public static let parametersNotRecognized = Self(known: 555)
+
+    public static let domainDoesNotAcceptMail = Self(known: 556)
 }

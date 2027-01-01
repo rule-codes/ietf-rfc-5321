@@ -11,7 +11,7 @@ struct `IETF.RFC.5321.Command.Replies Tests` {
         typealias Command = IETF.RFC.`5321`.Command
 
         #expect(Command.Replies.connection.success == [.ready])
-        #expect(Command.Replies.connection.error == [.transactionFailed])
+        #expect(Command.Replies.connection.error == [.hostDoesNotAcceptMail, .transactionFailed])
         #expect(Command.data.replies.intermediate == [.startInput])
         #expect(Command.data.replies.error == [.badSequence, .transactionFailed])
         #expect(Command.Replies.content.success == [.completed])
@@ -21,7 +21,7 @@ struct `IETF.RFC.5321.Command.Replies Tests` {
         let expected: [(Command, success: [UInt16], error: [UInt16])] = [
             (.helo(try .init("foo.com")), [250], [504, 550, 502]),
             (.mail(from: .null), [250], [552, 451, 452, 550, 553, 503, 455, 555]),
-            (.rcpt(to: .administrator), [250, 251], [550, 551, 552, 553, 450, 451, 452, 503, 455, 555]),
+            (.rcpt(to: .administrator), [250, 251], [550, 551, 552, 553, 450, 451, 452, 503, 455, 555, 556]),
             (.rset, [250], []),
             (.vrfy(try .init("Smith")), [250, 251, 252], [550, 551, 553, 502, 504]),
             (.expn(try .init("Example-People")), [250, 252], [550, 500, 502, 504]),

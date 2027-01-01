@@ -155,8 +155,9 @@ extension `IETF.RFC.5321.Reply Tests` {
             (.completed, 250), (.forwarding, 251), (.unverified, 252), (.startInput, 354), (.unavailable, 421),
             (.mailboxBusy, 450), (.localError, 451), (.insufficientStorage, 452), (.parametersNotAccommodated, 455),
             (.unrecognizedCommand, 500), (.invalidParameters, 501), (.commandNotImplemented, 502), (.badSequence, 503),
-            (.parameterNotImplemented, 504), (.mailboxUnavailable, 550), (.userNotLocal, 551), (.exceededStorage, 552),
+            (.parameterNotImplemented, 504), (.hostDoesNotAcceptMail, 521), (.mailboxUnavailable, 550), (.userNotLocal, 551), (.exceededStorage, 552),
             (.mailboxNameNotAllowed, 553), (.transactionFailed, 554), (.parametersNotRecognized, 555),
+            (.domainDoesNotAcceptMail, 556),
         ]
     )
     func `a named code has its number and its recommended text`(code: IETF.RFC.`5321`.Reply.Code, number: UInt16) {
@@ -168,6 +169,8 @@ extension `IETF.RFC.5321.Reply Tests` {
     func `the recommended text is that of the RFC`() throws {
         #expect(IETF.RFC.`5321`.Reply.Code.completed.text?.description == "Requested mail action okay, completed")
         #expect(IETF.RFC.`5321`.Reply.Code.badSequence.text?.description == "Bad sequence of commands")
+        #expect(IETF.RFC.`5321`.Reply.Code.hostDoesNotAcceptMail.text?.description == "Host does not accept mail")
+        #expect(IETF.RFC.`5321`.Reply.Code.domainDoesNotAcceptMail.text?.description == "Domain does not accept mail")
         #expect(IETF.RFC.`5321`.Reply.Code(rawValue: 235)?.text == nil)
     }
 
