@@ -133,7 +133,7 @@ extension IETF.RFC.`5321`.EmailAddress: CustomStringConvertible {
         return "\(name) <\(address)>"
     }
 
-    private static func escapedForQuotedString(_ displayName: String) -> String {
+    public static func escapedForQuotedString(_ displayName: String) -> String {
         var escaped = ""
         for character in displayName {
             if character == "\\" || character == "\"" {
@@ -144,7 +144,7 @@ extension IETF.RFC.`5321`.EmailAddress: CustomStringConvertible {
         return escaped
     }
 
-    private static func unescapedFromQuotedString(_ content: String) -> String {
+    public static func unescapedFromQuotedString(_ content: String) -> String {
         var unescaped = ""
         var pending = false
         for character in content {
