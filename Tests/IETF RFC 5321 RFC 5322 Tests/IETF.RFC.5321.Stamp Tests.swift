@@ -33,7 +33,21 @@
             )
         }
 
-        @Test(.tags(.`section 4.4`, .`rule Time-stamp-line`, .`rule From-domain`, .`rule By-domain`, .`rule Opt-info`, .`rule Extended-Domain`, .`rule TCP-info`, .`rule ID`, .`rule For`))
+        @Test(
+            .tags(
+                .`section 4.4`,
+                .`rule Time-stamp-line`,
+                .`rule Stamp`,
+                .`rule From-domain`,
+                .`rule By-domain`,
+                .`rule Opt-info`,
+                .`rule Additional-Registered-Clauses`,
+                .`rule Extended-Domain`,
+                .`rule TCP-info`,
+                .`rule ID`,
+                .`rule For`
+            )
+        )
         func `every clause is made, written and read back`() throws {
             let connection = IETF.RFC.`5321`.Stamp.TCPInfo(
                 domain: try .init("mail.bar.com"),
@@ -101,7 +115,7 @@
             }
         }
 
-        @Test
+        @Test(.tags(.`rule Additional-Registered-Clauses`))
         func `a registered clause may not take the name of a clause of the grammar`() {
             #expect(throws: IETF.RFC.`5321`.Stamp.Error.reservedName("FOR")) {
                 try IETF.RFC.`5321`.Stamp.Clause(try .init("FOR"), value: .atom(try .init("x")))
@@ -133,7 +147,7 @@
         }
 
         @Test(
-            .tags(.`rule Time-stamp-line`, .`rule From-domain`, .`rule By-domain`, .`rule Opt-info`),
+            .tags(.`rule Time-stamp-line`, .`rule Stamp`, .`rule From-domain`, .`rule By-domain`, .`rule Opt-info`),
             arguments: [
                 "Date: Thu, 21 May 1998 05:33:29 -0700",
                 "Received: by foo.com; Thu, 21 May 1998 05:33:29 -0700",

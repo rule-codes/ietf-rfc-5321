@@ -6,6 +6,8 @@ extension Tag {
     @Tag static var `section D.3`: Self
     @Tag static var `section F.5`: Self
     @Tag static var `rule Time-stamp-line`: Self
+    @Tag static var `rule Stamp`: Self
+    @Tag static var `rule Additional-Registered-Clauses`: Self
     @Tag static var `rule From-domain`: Self
     @Tag static var `rule By-domain`: Self
     @Tag static var `rule Opt-info`: Self
