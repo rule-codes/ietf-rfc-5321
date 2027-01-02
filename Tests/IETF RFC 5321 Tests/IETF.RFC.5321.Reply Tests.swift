@@ -133,15 +133,15 @@ extension `IETF.RFC.5321.Reply Tests` {
         let line = "334 " + String(repeating: "A", count: 1000) + "\r\n"
 
         var narrow = IETF.RFC.`5321`.Reply.Stream()
-        narrow.append(line.utf8.map(Byte.init(bitPattern:)))
+        narrow.append([Byte](bitPatterns: line.utf8))
         #expect(throws: IETF.RFC.`5321`.Reply.Error.lineTooLong) { try narrow.next() }
 
         var wide = IETF.RFC.`5321`.Reply.Stream(limit: .init(rawValue: line.utf8.count))
-        wide.append(line.utf8.map(Byte.init(bitPattern:)))
+        wide.append([Byte](bitPatterns: line.utf8))
         #expect(try wide.next()?.lines.first?.description.utf8.count == 1000)
 
         var short = IETF.RFC.`5321`.Reply.Stream(limit: .init(rawValue: line.utf8.dropLast().count))
-        short.append(line.utf8.map(Byte.init(bitPattern:)))
+        short.append([Byte](bitPatterns: line.utf8))
         #expect(throws: IETF.RFC.`5321`.Reply.Error.lineTooLong) { try short.next() }
     }
 }

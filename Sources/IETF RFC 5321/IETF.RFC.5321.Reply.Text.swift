@@ -14,7 +14,7 @@ extension IETF.RFC.`5321`.Reply.Text {
     public static let empty = Self(bytes: [])
 
     init(known string: String) {
-        self.init(bytes: string.utf8.map(Byte.init(bitPattern:)))
+        self.init(bytes: [Byte](utf8: string))
     }
 
     public init(_ string: some StringProtocol) throws(Error) {

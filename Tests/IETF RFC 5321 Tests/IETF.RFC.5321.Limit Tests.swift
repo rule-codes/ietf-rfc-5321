@@ -38,9 +38,9 @@ struct `IETF.RFC.5321.Limit Tests` {
 
     @Test(.tags(.`section 4.5.3.1`))
     func `a limit allows a byte count up to its value, and none above a negative value`() {
-        #expect(IETF.RFC.`5321`.Limit.path.allows(Cardinal(UInt(256))))
-        #expect(!IETF.RFC.`5321`.Limit.path.allows(Cardinal(UInt(257))))
-        #expect(!IETF.RFC.`5321`.Limit(rawValue: -1).allows(Cardinal(UInt(1))))
+        #expect(IETF.RFC.`5321`.Limit.path.allows(Cardinal(256)))
+        #expect(!IETF.RFC.`5321`.Limit.path.allows(Cardinal(257)))
+        #expect(!IETF.RFC.`5321`.Limit(rawValue: -1).allows(Cardinal.one))
     }
 
     @Test(.tags(.`section 4.5.3.2.1`, .`section 4.5.3.2.3`, .`section 4.5.3.2.4`, .`section 4.5.3.2.5`, .`section 4.5.3.2.6`, .`section 4.5.3.2.7`))

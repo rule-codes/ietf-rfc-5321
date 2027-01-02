@@ -29,7 +29,7 @@ struct `IETF.RFC.5321.EmailAddress.LocalPart Tests` {
     @Test
     func `a local part reads bytes`() throws {
         let localPart = try IETF.RFC.`5321`.EmailAddress.LocalPart(
-            ascii: "user".utf8.map(Byte.init(bitPattern:))
+            ascii: [Byte](utf8: "user")
         )
 
         #expect(localPart.description == "user")

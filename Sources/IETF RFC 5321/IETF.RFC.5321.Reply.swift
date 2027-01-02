@@ -27,6 +27,6 @@ extension [Byte] {
         if let last = reply.lines.last {
             text += last.bytes.isEmpty ? "\(reply.code)\r\n" : "\(reply.code) \(last)\r\n"
         }
-        self = text.utf8.map(Byte.init(bitPattern:))
+        self = [Byte](utf8: text)
     }
 }

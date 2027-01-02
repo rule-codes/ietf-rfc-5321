@@ -31,7 +31,7 @@
     extension [Byte] {
 
         public init(_ returnPath: IETF.RFC.`5321`.ReturnPath) {
-            self = "Return-Path: \(returnPath.path)\r\n".utf8.map(Byte.init(bitPattern:))
+            self = [Byte](utf8: "Return-Path: \(returnPath.path)\r\n")
         }
     }
 #endif

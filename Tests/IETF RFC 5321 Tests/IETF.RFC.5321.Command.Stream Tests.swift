@@ -11,7 +11,7 @@ struct `IETF.RFC.5321.Command.Stream Tests` {
         var lines: [String] = []
         for piece in ["EHLO bar", ".com\r", "\nNOOP\nstill\r\nQUIT\r\nRS"] {
             stream.append([Byte](utf8: piece))
-            while let line = try stream.next() { lines.append(String(decoding: line.map(\.bitPattern), as: UTF8.self)) }
+            while let line = try stream.next() { lines.append(String(decoding: line, as: UTF8.self)) }
         }
 
         #expect(lines == ["EHLO bar.com\r\n", "NOOP\nstill\r\n", "QUIT\r\n"])

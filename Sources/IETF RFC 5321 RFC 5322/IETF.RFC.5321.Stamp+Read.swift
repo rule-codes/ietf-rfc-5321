@@ -41,7 +41,7 @@
                     recipient = try Self.recipient(value)
 
                 default:
-                    clauses.append(try Clause(try Self.atom(ArraySlice(name.utf8.map(Byte.init(bitPattern:)))), value: try Self.word(value)))
+                    clauses.append(try Clause(try Self.atom(ArraySlice([Byte](bitPatterns: name.utf8))), value: try Self.word(value)))
                 }
             }
 
@@ -86,7 +86,7 @@
 
         private static func keyword(_ input: inout ArraySlice<Byte>) throws(Error) -> String? {
             guard let word = try next(&input) else { return nil }
-            return String(decoding: word.map(\.bitPattern), as: UTF8.self).lowercased()
+            return String(decoding: word, as: UTF8.self).lowercased()
         }
 
         private static func value(
@@ -132,7 +132,7 @@
 
         private static func atom(_ word: ArraySlice<Byte>) throws(Error) -> IETF.RFC.`5322`.Atom {
             do throws(IETF.RFC.`5322`.Token.Error) {
-                return try IETF.RFC.`5322`.Atom(String(decoding: word.map(\.bitPattern), as: UTF8.self))
+                return try IETF.RFC.`5322`.Atom(String(decoding: word, as: UTF8.self))
             } catch {
                 throw .invalidToken(error)
             }

@@ -39,8 +39,8 @@ extension IETF.RFC.`5321`.Host.Literal {
         } else if let colon = content.firstIndex(of: ASCII.Code.colon.byte) {
             self = .general(
                 try General(
-                    tag: String(decoding: content[..<colon].lazy.map({ $0.bitPattern }), as: UTF8.self),
-                    content: String(decoding: content[colon...].dropFirst().lazy.map({ $0.bitPattern }), as: UTF8.self)
+                    tag: String(decoding: content[..<colon], as: UTF8.self),
+                    content: String(decoding: content[colon...].dropFirst(), as: UTF8.self)
                 )
             )
         } else {

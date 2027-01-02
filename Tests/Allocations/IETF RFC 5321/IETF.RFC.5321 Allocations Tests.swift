@@ -21,7 +21,7 @@
 
         @Test
         func `a command without an argument holds nothing`() {
-            let bytes: [Byte] = "DATA\r\n".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "DATA\r\n")
             Self.record("IETF.RFC.`5321`.Command.init(ascii:limit:)", expected: 0) {
                 Benchmark.consume(Result { try IETF.RFC.`5321`.Command(ascii: bytes) })
             }
@@ -43,7 +43,7 @@
 
         @Test
         func `an address read from bytes holds its local-part and labels`() {
-            let bytes: [Byte] = "a@b.com".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "a@b.com")
             Self.record("IETF.RFC.`5321`.EmailAddress.init(ascii:)", expected: 2) {
                 Benchmark.consume(Result { try IETF.RFC.`5321`.EmailAddress(ascii: bytes) })
             }
@@ -58,7 +58,7 @@
 
         @Test
         func `a host read from bytes holds its domain's labels`() {
-            let bytes: [Byte] = "b.com".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "b.com")
             Self.record("IETF.RFC.`5321`.Host.init(ascii:)", expected: 1) {
                 Benchmark.consume(Result { try IETF.RFC.`5321`.Host(ascii: bytes) })
             }
@@ -73,7 +73,7 @@
 
         @Test
         func `a keyword read from bytes holds its bytes`() {
-            let bytes: [Byte] = "size".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "size")
             Self.record("IETF.RFC.`5321`.Keyword.init(ascii:)", expected: 1) {
                 Benchmark.consume(Result { try IETF.RFC.`5321`.Keyword(ascii: bytes) })
             }
@@ -88,7 +88,7 @@
 
         @Test
         func `a mailbox read from bytes holds its local-part and labels`() {
-            let bytes: [Byte] = "a@b.com".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "a@b.com")
             Self.record("IETF.RFC.`5321`.Mailbox.init(ascii:)", expected: 2) {
                 Benchmark.consume(Result { try IETF.RFC.`5321`.Mailbox(ascii: bytes) })
             }
@@ -96,7 +96,7 @@
 
         @Test
         func `a parameter holds its keyword's bytes`() {
-            let bytes: [Byte] = "SIZE=1".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "SIZE=1")
             Self.record("IETF.RFC.`5321`.Parameter.init(ascii:)", expected: 1) {
                 Benchmark.consume(Result { try IETF.RFC.`5321`.Parameter(ascii: bytes) })
             }
@@ -112,7 +112,7 @@
         @Test
         func `a reader fills reserved output without allocating`() {
             var reader = IETF.RFC.`5321`.Content.Reader()
-            let line: [Byte] = "a\r\n".utf8.map(Byte.init(bitPattern:))
+            let line: [Byte] = [Byte](utf8: "a\r\n")
             var output: [Byte] = []
             output.reserveCapacity(64)
             Self.record("IETF.RFC.`5321`.Content.Reader.read(_:into:)", expected: 0) {
@@ -123,7 +123,7 @@
         @Test
         func `a writer fills reserved output without allocating`() {
             var writer = IETF.RFC.`5321`.Content.Writer()
-            let line: [Byte] = "a\r\n".utf8.map(Byte.init(bitPattern:))
+            let line: [Byte] = [Byte](utf8: "a\r\n")
             var output: [Byte] = []
             output.reserveCapacity(64)
             Self.record("IETF.RFC.`5321`.Content.Writer.write(_:into:)", expected: 0) {

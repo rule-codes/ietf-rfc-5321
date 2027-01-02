@@ -117,7 +117,7 @@ extension IETF.RFC.`5321`.EmailAddress.LocalPart {
         let content = content
         let name = IETF.RFC.`5321`.Path.Forward.name
         guard content.count == name.utf8.count, content.hasPrefix(caseInsensitive: name) else { return content }
-        return name.utf8.map(Byte.init(bitPattern:))
+        return [Byte](bitPatterns: name.utf8)
     }
 
     public var canonical: Self {

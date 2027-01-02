@@ -10,7 +10,7 @@ extension IETF.RFC.`5321`.Keyword {
     public static let vrfy = Self(known: "VRFY")
 
     private init(known word: String) {
-        self.init(bytes: word.utf8.map(Byte.init(bitPattern:)))
+        self.init(bytes: [Byte](utf8: word))
     }
 
     public var isPrivate: Bool {

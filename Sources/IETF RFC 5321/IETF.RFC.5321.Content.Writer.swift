@@ -56,7 +56,7 @@ extension IETF.RFC.`5321`.Content.Writer {
             throw .loneCarriageReturn
         }
         let mark = line.isAtStart ? ".\r\n" : "\r\n.\r\n"
-        output.append(contentsOf: mark.utf8.lazy.map(Byte.init(bitPattern:)))
+        output.append(bitPatterns: mark.utf8)
         line = IETF.RFC.`5321`.Content.Line()
     }
 }

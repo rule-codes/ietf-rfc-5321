@@ -6,11 +6,11 @@
     import Testing
 
     private func bytes(_ text: String) -> [Byte] {
-        text.utf8.map(Byte.init(bitPattern:))
+        [Byte](utf8: text)
     }
 
     private func text(_ bytes: [Byte]) -> String {
-        String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+        String(decoding: bytes, as: UTF8.self)
     }
 
     private func read(_ line: String) throws(IETF.RFC.`5321`.Stamp.Error) -> IETF.RFC.`5321`.Stamp {

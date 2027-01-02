@@ -17,7 +17,7 @@
             var bytes = ArraySlice([Byte](line))
             if bytes.suffix(2).map(\.bitPattern) == [0x0D, 0x0A] { bytes = bytes.dropLast(2) }
             let prefix = "\(name):".lowercased()
-            let written = String(decoding: bytes.prefix(prefix.utf8.count).map(\.bitPattern), as: UTF8.self)
+            let written = String(decoding: bytes.prefix(prefix.utf8.count), as: UTF8.self)
             guard written.lowercased() == prefix else { return nil }
             return bytes.dropFirst(prefix.utf8.count)
         }

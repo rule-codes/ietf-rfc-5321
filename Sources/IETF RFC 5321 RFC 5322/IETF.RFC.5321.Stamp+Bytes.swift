@@ -21,7 +21,7 @@
                 let length = line.utf8.count + (index == 0 ? 2 : 3)
                 guard limit.allows(length) else { throw .tooLong(length) }
             }
-            self = "\(lines.joined(separator: "\r\n\t"))\r\n".utf8.map(Byte.init(bitPattern:))
+            self = [Byte](utf8: "\(lines.joined(separator: "\r\n\t"))\r\n")
         }
     }
 #endif
